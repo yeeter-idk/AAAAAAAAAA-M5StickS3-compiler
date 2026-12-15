@@ -20,10 +20,8 @@ jobs:
       - run: pip install --upgrade pip esptool
 
       - name: Install arduino-cli
-        uses: arduino/setup-arduino-cli@v1
-        with:
-          version: latest
-
+        uses: arduino/setup-arduino-cli@v2
+    
       - name: Configure M5Stack board manager and install core
         run: |
           arduino-cli config init
