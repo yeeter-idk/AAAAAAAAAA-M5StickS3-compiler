@@ -1,0 +1,91 @@
+name: Build M5StickS3 Merged Firmware
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python and esptool
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --upgrade pip esptool
+
+      - name: Install arduino-cli
+        uses: arduino/setup-arduino-cli@v1
+        with:
+          version: latest
+
+      - name: Configure M5Stack board manager and install core
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
+          arduino-cli core update-index
+          arduino-cli core install m5stack:esp32
+
+      - name: Install libraries
+        run: |
+          arduino-cli lib install "M5Unified"
+
+      - name: Compile M5StickS3 sketch
+        run: |
+          mkdir -p build
+          arduino-cli compile \
+            --fqbn m5stack:esp32:m5stack_sticks3 \
+            --build-path "$GITHUB_WORKSPACE/build" \
+            sketch/sketch.ino
+
+      - name: Build LittleFS image from sketch/data and merge into single .bin
+        run: |
+          SKETCH_NAME="sketch.ino"
+          BOOTLOADER="$GITHUB_WORKSPACE/build/${SKETCH_NAME}.bootloader.bin"
+          PARTITIONS="$GITHUB_WORKSPACE/build/${SKETCH_NAME}.partitions.bin"
+          APP_BIN="$GITHUB_WORKSPACE/build/${SKETCH_NAME}.bin"
+          FS_BIN="$GITHUB_WORKSPACE/build/littlefs.bin"
+          DATA_DIR="$GITHUB_WORKSPACE/sketch/data"
+
+          MKLITTLEFS=$(find "$HOME/.arduino15/packages" -name "mklittlefs" -type f | head -n 1)
+          if [ -z "$MKLITTLEFS" ]; then
+            echo "mklittlefs binary not found in installed cores."
+            exit 1
+          fi
+
+          # Inspect the compiled partition table to get the exact offset and size of the 'spiffs' (LittleFS) partition
+          GEN_ESP32PART=$(find "$HOME/.arduino15/packages" -name "gen_esp32part.py" -type f | head -n 1)
+          FS_LINE=$(python3 "$GEN_ESP32PART" "$PARTITIONS" | grep -E "spiffs|littlefs" | head -n 1)
+          if [ -z "$FS_LINE" ]; then
+            echo "No spiffs/littlefs partition found in $PARTITIONS"
+            exit 1
+          fi
+
+          FS_OFFSET=$(echo "$FS_LINE" | awk -F',' '{gsub(/ /, "", $4); print $4}')
+          FS_SIZE=$(echo "$FS_LINE" | awk -F',' '{gsub(/ /, "", $5); print $5}')
+          FS_OFFSET_DEC=$(python3 -c "print(int('$FS_OFFSET', 0))")
+          FS_SIZE_DEC=$(python3 -c "print(int('$FS_SIZE', 0))")
+
+          echo "LittleFS partition -> offset: $FS_OFFSET ($FS_OFFSET_DEC), size: $FS_SIZE ($FS_SIZE_DEC)"
+
+          mkdir -p "$DATA_DIR"
+          "$MKLITTLEFS" -c "$DATA_DIR" -p 256 -b 4096 -s "$FS_SIZE_DEC" "$FS_BIN"
+
+          esptool.py --chip esp32s3 merge_bin \
+            -o "$GITHUB_WORKSPACE/build/m5sticks3-merged.bin" \
+            0x0 "$BOOTLOADER" \
+            0x8000 "$PARTITIONS" \
+            0x10000 "$APP_BIN" \
+            "$FS_OFFSET" "$FS_BIN"
+
+      - name: Upload merged .bin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: m5sticks3-firmware
+          path: build/m5sticks3-merged.bin
+          if-no-files-found: error
