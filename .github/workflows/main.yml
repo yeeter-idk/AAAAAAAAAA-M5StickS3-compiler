@@ -67,14 +67,13 @@ jobs:
           FS_OFFSET=$(echo "$FS_LINE" | awk -F',' '{gsub(/ /, "", $4); print $4}')
           FS_SIZE=$(echo "$FS_LINE" | awk -F',' '{gsub(/ /, "", $5); print $5}')
           FS_OFFSET_DEC=$(python3 -c "print(int('$FS_OFFSET', 0))")
-          FS_SIZE_DEC=$(python3 -c "print(int('$FS_SIZE', 0))")
           FS_SIZE_DEC=$(python3 -c "
-            s = '$FS_SIZE'.strip()
-            if s.lower().endswith('k'):
+          s = '$FS_SIZE'.strip()
+          if s.lower().endswith('k'):
               print(int(float(s[:-1]) * 1024))
-            elif s.lower().endswith('m'):
+          elif s.lower().endswith('m'):
               print(int(float(s[:-1]) * 1024 * 1024))
-            else:
+          else:
               print(int(s, 0))
           ")
             
