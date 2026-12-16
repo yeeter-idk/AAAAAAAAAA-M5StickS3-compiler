@@ -23,7 +23,7 @@ void updateGravity() {
   if(M5.Imu.update()){
     auto data = M5.Imu.getImuData();
     
-    GX = data.accel.x;
+    GX = -data.accel.x;
     GY = data.accel.y;
     GZ = data.accel.z;
   }
