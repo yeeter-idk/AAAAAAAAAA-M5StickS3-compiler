@@ -141,7 +141,7 @@ void loop() {
     updateCollide();
   }
   
-  M5.Display.clear();
+  /*M5.Display.clear();*/
   
   for(int i = 0; i < pointCount; i++){
     M5.Display.fillCircle(xs[i], ys[i], radius, TFT_WHITE);
@@ -149,5 +149,5 @@ void loop() {
   
   M5.Display.endWrite();
   
-  delay(32);
+  //delay(16);
 }
