@@ -57,6 +57,8 @@ void setup() {
   }
   
   canvas.setColorDepth(1);
+  canvas.setPaletteColor(0, TFT_BLACK);
+  canvas.setPaletteColor(1, TFT_WHITE);
   canvas.createSprite(width, height);
   
   deltaTime = 1.0 / steps;
@@ -95,6 +97,8 @@ void updateSimple() {
 }
 
 void updateCollide() {
+  float minDist = radius * 2.0f;
+  float minDistSqr = minDist * minDist;
   for(int i = 0; i < pointCount; i++){
     float* x = &xs[i];
     float* y = &ys[i];
@@ -106,15 +110,15 @@ void updateCollide() {
       float diffX = *x - *ox;
       float diffY = *y - *oy;
       
-      float dist = pow(diffX, 2) + pow(diffY, 2);
+      float dist = (diffX * diffX) + (diffY * diffY);
       
-      if(dist < pow(radius * 2.0f, 2)){
+      if(dist < minDistSqr){
         dist = sqrt(dist);
         
         float dx = diffX / dist;
         float dy = diffY / dist;
         
-        float overlap = (radius * 2.0f - dist) / 2.0f;
+        float overlap = (minDist - dist) / 2.0f;
         
         *x += dx * overlap;
         *y += dy * overlap;
@@ -146,7 +150,7 @@ void loop() {
     canvas.fillCircle(xs[i], ys[i], radius, 1);
   }
   
-  canvas.pushSprite(0, 0, TFT_WHITE, TFT_BLACK);
+  canvas.pushSprite(0, 0);
   
   //delay(16);
 }
