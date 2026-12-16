@@ -20,7 +20,10 @@ array<float, 100> sxs{};
 array<float, 100> sys{};
 float radius = 3.0;
 float bounceStrength = 0.8;
- 
+
+int steps = 3;
+float deltaTime = 0.0f;
+
 float width = 0.0;
 float height = 0.0;
 
@@ -50,6 +53,8 @@ void setup() {
     xs[i] = width * t;
     ys[i] = height * t;
   }
+  
+  deltaTime = 1.0 / steps;
 }
 
 void updateSimple() {
@@ -59,10 +64,10 @@ void updateSimple() {
     float* sx = &sxs[i];
     float* sy = &sys[i];
     
-    *sx += GX * 0.5f;
-    *sy += GY * 0.5f;
+    *sx += GX * deltaTime;
+    *sy += GY * deltaTime;
 
-    *x += *sx;
+    *x += *sx * deltaTime;
     if(0.0f > *x - radius){
       *x = radius; 
       *sx *= -bounceStrength;   
@@ -72,7 +77,7 @@ void updateSimple() {
       *sx *= -bounceStrength;
     }
     
-    *y += *sy;
+    *y += *sy * deltaTime;
     if(0.0f > *y - radius){
       *y = radius;
       *sy *= -bounceStrength;
@@ -125,7 +130,7 @@ void loop() {
   
   updateGravity();
   
-  for(int i = 0; i < 2; i++){
+  for(int i = 0; i < steps; i++){
     updateSimple();
     updateCollide();
   }
