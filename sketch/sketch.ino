@@ -22,7 +22,7 @@ array<float, pointCount> sys{};
 float radius = 3.0f;
 float bounceStrength = 0.8f;
 
-int steps = 3;
+int steps = 5;
 float deltaTime = 0.0f;
 
 float width = 0.0f;
@@ -197,4 +197,6 @@ void loop() {
   }
   
   M5.Display.endWrite();
+  
+  delay(32);
 }
