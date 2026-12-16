@@ -125,9 +125,11 @@ void loop() {
   
   updateGravity();
   
-  updateSimple();
-  updateCollide();
-   
+  for(int i = 0; i < 2; i++){
+    updateSimple();
+    updateCollide();
+  }
+  
   M5.Display.startWrite();
   M5.Display.clear();
   
@@ -137,5 +139,5 @@ void loop() {
   
   M5.Display.endWrite();
   
-  delay(16);
+  //delay(16);
 }
