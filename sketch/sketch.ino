@@ -18,10 +18,10 @@ array<float, 80> xs{};
 array<float, 80> ys{};
 array<float, 80> sxs{};
 array<float, 80> sys{};
-float radius = 5.0;
+float radius = 4.0;
 float bounceStrength = 0.8;
 
-int steps = 3;
+int steps = 1;
 float deltaTime = 0.0f;
 
 float width = 0.0;
@@ -130,18 +130,13 @@ void loop() {
   
   updateGravity();
   
-  M5.Display.startWrite();
-  
-  for(int i = 0; i < pointCount; i++){
-    M5.Display.fillCircle(xs[i], ys[i], radius, TFT_BLACK);
-  }
-  
   for(int i = 0; i < steps; i++){
     updateSimple();
     updateCollide();
   }
-  
-  /*M5.Display.clear();*/
+ 
+  M5.Display.startWrite();
+  M5.Display.clear();
   
   for(int i = 0; i < pointCount; i++){
     M5.Display.fillCircle(xs[i], ys[i], radius, TFT_WHITE);
