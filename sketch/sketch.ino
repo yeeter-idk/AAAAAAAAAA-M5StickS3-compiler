@@ -4,14 +4,23 @@
 
 #include <LittleFS.h>
 #include <M5Unified.h>
- 
-float x = 0.0;
-float y = 0.0;
-float sx = 0.0;
-float sy = 0.0;
-float radius = 3.0;
-float bounceStrength = 0.8;
+#include <cmath>
+#include <array>
+  
+using std::array;
+using std::sqrt;
+using std::pow;
+using std::ceil;
+using std::floor;
 
+int pointCount = 100;
+array<float, pointCount> xs{};
+array<float, pointCount> ys{};
+array<float, pointCount> sxs{};
+array<float, pointCount> sys{};
+constexpr float radius = 3.0;
+float bounceStrength = 0.8;
+ 
 float width = 0.0;
 float height = 0.0;
 
@@ -36,8 +45,67 @@ void setup() {
   width = M5.Display.width();
   height = M5.Display.height();
   
-  x = width / 2.0;
-  y = height / 2.0;
+  for(int i = 0; i < pointCount; i++){
+    float t = width / (pointCount - 1);
+    x[i] = width * t;
+    y[i] = height * t;
+  }
+}
+
+void updateSimple() {
+  for(int i = 0; i < pointCount; i++){
+    float* x = xs[i];
+    float* y = ys[i];
+    float* sx = sxs[i];
+    float* sy = sys[i];
+    
+    *x += *sx;
+    if(0.0 > *x - radius || width < *x + radius){
+      *x -= *sx;
+      *sx *= -bounceStrength;
+    }
+    *y += *sy;
+    if(0.0 > *y - radius || height < *y + radius){
+      *y -= *sy;
+      *sy *= -bounceStrength;
+    }
+  }
+}
+
+void updateCollide() {
+  for(int i = 0; i < pointCount; i++){
+    float* x = xs[i];
+    float* y = ys[i];
+    
+    for(int j = i + 1; j < pointCount; j++){
+      float* ox = xs[j];
+      float* oy = ys[j];
+      
+      float diffX = *x - *ox;
+      float diffY = *y - *oy;
+      
+      float dist = pow(diffX, 2) + pow(diffY, 2);
+      
+      if(dist < pow(radius * 2.0, 2)){
+        dist = sqrt(dist);
+        
+        float dx = diffX / dist;
+        float dy = diffY / dist;
+        
+        float overlap = (radius * 2.0 - dist) / 2.0;
+        
+        *x += dx * overlap;
+        *y += dy * overlap;
+        *ox -= dx * overlap;
+        *oy -= dy * overlap;
+        
+        sxs[i] += dx * overlap;
+        sys[i] += dy * overlap;
+        sxs[j] -= dx * overlap;
+        sys[j] -= dy * overlap;     
+      }
+    }
+  }
 }
 
 void loop() {
@@ -45,24 +113,15 @@ void loop() {
   
   updateGravity();
   
-  sx += GX;
-  sy += GY;
-  
-  x += sx;
-  if(0 > x - radius || width < x + radius){
-    x -= sx;
-    sx *= -bounceStrength;
-  }
-  y += sy;
-  if(0 > y - radius || height < y + radius){
-    y -= sy;
-    sy *= -bounceStrength;
-  }
-  
+  updateSimple();
+  updateCollide();
+   
   M5.Display.startWrite();
   M5.Display.clear();
   
-  M5.Display.fillCircle(x, y, radius, TFT_WHITE);
+  for(int i = 0; i < pointCount; i++){
+    M5.Display.fillCircle(xs[i], ys[i], radius, TFT_WHITE);
+  }
   
   M5.Display.endWrite();
   
