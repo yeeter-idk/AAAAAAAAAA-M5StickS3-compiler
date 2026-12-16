@@ -114,7 +114,7 @@ void loop() {
   updateGravity();
   
   updateSimple();
-  updateCollide();
+  //updateCollide();
    
   M5.Display.startWrite();
   M5.Display.clear();
