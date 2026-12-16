@@ -54,10 +54,10 @@ void setup() {
 
 void updateSimple() {
   for(int i = 0; i < pointCount; i++){
-    float* x = xs[i];
-    float* y = ys[i];
-    float* sx = sxs[i];
-    float* sy = sys[i];
+    float* x = &xs[i];
+    float* y = &ys[i];
+    float* sx = &sxs[i];
+    float* sy = &sys[i];
     
     *x += *sx;
     if(0.0 > *x - radius || width < *x + radius){
@@ -74,12 +74,12 @@ void updateSimple() {
 
 void updateCollide() {
   for(int i = 0; i < pointCount; i++){
-    float* x = xs[i];
-    float* y = ys[i];
+    float* x = &xs[i];
+    float* y = &ys[i];
     
     for(int j = i + 1; j < pointCount; j++){
-      float* ox = xs[j];
-      float* oy = ys[j];
+      float* ox = &xs[j];
+      float* oy = &ys[j];
       
       float diffX = *x - *ox;
       float diffY = *y - *oy;
