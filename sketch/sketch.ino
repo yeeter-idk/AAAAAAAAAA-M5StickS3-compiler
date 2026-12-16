@@ -10,6 +10,7 @@ float y = 0.0;
 float sx = 0.0;
 float sy = 0.0;
 float radius = 3.0;
+float bounceStrength = 0.8;
 
 float width = 0.0;
 float height = 0.0;
@@ -44,15 +45,18 @@ void loop() {
   
   updateGravity();
   
+  sx += GX;
+  sy += GY;
+  
   x += sx;
   if(0 > x - radius || width < x + radius){
     x -= sx;
-    sx *= -1;
+    sx *= -bounceStrength;
   }
   y += sy;
   if(0 > y - radius || height < y + radius){
     y -= sy;
-    sy *= -1;
+    sy *= -bounceStrength;
   }
   
   M5.Display.startWrite();
