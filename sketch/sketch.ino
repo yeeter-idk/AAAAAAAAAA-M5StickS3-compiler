@@ -13,11 +13,11 @@ using std::pow;
 using std::ceil;
 using std::floor;
 
-int pointCount = 50;
-array<float, 50> xs{};
-array<float, 50> ys{};
-array<float, 50> sxs{};
-array<float, 50> sys{};
+int pointCount = 80;
+array<float, 80> xs{};
+array<float, 80> ys{};
+array<float, 80> sxs{};
+array<float, 80> sys{};
 float radius = 5.0;
 float bounceStrength = 0.8;
 
@@ -130,12 +130,17 @@ void loop() {
   
   updateGravity();
   
+  M5.Display.startWrite();
+  
+  for(int i = 0; i < pointCount; i++){
+    M5.Display.fillCircle(xs[i], ys[i], radius, TFT_BLACK);
+  }
+  
   for(int i = 0; i < steps; i++){
     updateSimple();
     updateCollide();
   }
   
-  M5.Display.startWrite();
   M5.Display.clear();
   
   for(int i = 0; i < pointCount; i++){
