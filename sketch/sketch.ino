@@ -3,9 +3,9 @@
 #define BOARD_HAS_PSRAM
 
 #include <M5Unified.h>
-
-// hello world
-// hello world pt2
+  
+// its for real now
+  
 void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
