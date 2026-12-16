@@ -13,6 +13,8 @@ using std::pow;
 using std::ceil;
 using std::floor;
 
+M5Canvas canvas(&M5.Display);
+
 int pointCount = 80;
 array<float, 80> xs{};
 array<float, 80> ys{};
@@ -21,7 +23,7 @@ array<float, 80> sys{};
 float radius = 4.0;
 float bounceStrength = 0.8;
 
-int steps = 1;
+int steps = 4;
 float deltaTime = 0.0f;
 
 float width = 0.0;
@@ -53,6 +55,9 @@ void setup() {
     xs[i] = width * t;
     ys[i] = height * t;
   }
+  
+  canvas.setColorDepth(1);
+  canvas.createSprite(width, height);
   
   deltaTime = 1.0 / steps;
 }
@@ -135,14 +140,13 @@ void loop() {
     updateCollide();
   }
  
-  M5.Display.startWrite();
-  M5.Display.clear();
+  canvas.fillSprite(0);
   
   for(int i = 0; i < pointCount; i++){
-    M5.Display.fillCircle(xs[i], ys[i], radius, TFT_WHITE);
+    canvas.fillCircle(xs[i], ys[i], radius, 1);
   }
   
-  M5.Display.endWrite();
+  canvas.pushSprite(0, 0, TFT_WHITE, TFT_BLACK);
   
   //delay(16);
 }
