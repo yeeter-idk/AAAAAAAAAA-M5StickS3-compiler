@@ -46,7 +46,7 @@ void setup() {
   height = M5.Display.height();
   
   for(int i = 0; i < pointCount; i++){
-    float t = i / (pointCount - 1);
+    float t = float(i) / (pointCount - 1);
     xs[i] = width * t;
     ys[i] = height * t;
   }
@@ -63,12 +63,12 @@ void updateSimple() {
     *sy += GY * 0.5f;
 
     *x += *sx;
-    if(0.0 > *x - radius || width < *x + radius){
+    if(0.0f > *x - radius || width < *x + radius){
       *x -= *sx;
       *sx *= -bounceStrength;
     }
     *y += *sy;
-    if(0.0 > *y - radius || height < *y + radius){
+    if(0.0f > *y - radius || height < *y + radius){
       *y -= *sy;
       *sy *= -bounceStrength;
     }
