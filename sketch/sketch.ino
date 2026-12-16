@@ -11,7 +11,7 @@ void setup() {
   M5.begin(cfg);
   
   M5.Display.setTextSize(2);
-  M5.Display.println("StickS3 Ready!");
+  M5.Display.println("Ughh Jason~~");
 }
 
 void loop() {
