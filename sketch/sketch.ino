@@ -63,13 +63,22 @@ void updateSimple() {
     *sy += GY * 0.5f;
 
     *x += *sx;
-    if(0.0f > *x - radius || width < *x + radius){
-      *x -= *sx;
+    if(0.0f > *x - radius){
+      *x = radius; 
+      *sx *= -bounceStrength;   
+    }
+    if(width < *x + radius){
+      *x = width - radius;
       *sx *= -bounceStrength;
     }
+    
     *y += *sy;
-    if(0.0f > *y - radius || height < *y + radius){
-      *y -= *sy;
+    if(0.0f > *y - radius){
+      *y = radius;
+      *sy *= -bounceStrength;
+    }
+    if(height < *y + radius){
+      *y = height - radius;
       *sy *= -bounceStrength;
     }
   }
