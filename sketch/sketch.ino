@@ -149,5 +149,5 @@ void loop() {
   
   M5.Display.endWrite();
   
-  //delay(16);
+  delay(32);
 }
