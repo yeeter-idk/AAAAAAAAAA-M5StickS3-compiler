@@ -14,11 +14,11 @@ using std::ceil;
 using std::floor;
 
 int pointCount = 100;
-array<float, pointCount> xs{};
-array<float, pointCount> ys{};
-array<float, pointCount> sxs{};
-array<float, pointCount> sys{};
-constexpr float radius = 3.0;
+array<float, 100> xs{};
+array<float, 100> ys{};
+array<float, 100> sxs{};
+array<float, 100> sys{};
+float radius = 3.0;
 float bounceStrength = 0.8;
  
 float width = 0.0;
