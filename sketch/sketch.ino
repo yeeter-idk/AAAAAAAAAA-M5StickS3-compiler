@@ -46,7 +46,7 @@ void setup() {
   height = M5.Display.height();
   
   for(int i = 0; i < pointCount; i++){
-    float t = width / (pointCount - 1);
+    float t = i / (pointCount - 1);
     xs[i] = width * t;
     ys[i] = height * t;
   }
@@ -59,6 +59,9 @@ void updateSimple() {
     float* sx = &sxs[i];
     float* sy = &sys[i];
     
+    *sx += GX * 0.5f;
+    *sy += GY * 0.5f;
+
     *x += *sx;
     if(0.0 > *x - radius || width < *x + radius){
       *x -= *sx;
@@ -86,13 +89,13 @@ void updateCollide() {
       
       float dist = pow(diffX, 2) + pow(diffY, 2);
       
-      if(dist < pow(radius * 2.0, 2)){
+      if(dist < pow(radius * 2.0f, 2)){
         dist = sqrt(dist);
         
         float dx = diffX / dist;
         float dy = diffY / dist;
         
-        float overlap = (radius * 2.0 - dist) / 2.0;
+        float overlap = (radius * 2.0f - dist) / 2.0f;
         
         *x += dx * overlap;
         *y += dy * overlap;
@@ -114,7 +117,7 @@ void loop() {
   updateGravity();
   
   updateSimple();
-  //updateCollide();
+  updateCollide();
    
   M5.Display.startWrite();
   M5.Display.clear();
