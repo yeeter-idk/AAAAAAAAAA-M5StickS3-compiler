@@ -1,8 +1,6 @@
 name: Build M5StickS3 Merged Firmware
 
 on:
-  push:
-    branches: [ "**" ]
   workflow_dispatch:
 
 jobs:
