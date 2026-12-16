@@ -47,8 +47,8 @@ void setup() {
   
   for(int i = 0; i < pointCount; i++){
     float t = width / (pointCount - 1);
-    x[i] = width * t;
-    y[i] = height * t;
+    xs[i] = width * t;
+    ys[i] = height * t;
   }
 }
 
