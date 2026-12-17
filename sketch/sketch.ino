@@ -185,6 +185,8 @@ void loop() {
       canvas.drawString(std::format("Score: {}", length).c_str(), WIDTH * SCALE * 0.5f, 70.0f);
       
       length = 0;
+      canvas.pushSprite(0, 0);
+
       delay(2000);
     }else{
       // draw apple
