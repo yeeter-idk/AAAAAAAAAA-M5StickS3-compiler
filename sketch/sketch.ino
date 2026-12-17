@@ -15,11 +15,11 @@ using std::floor;
 
 M5Canvas canvas(&M5.Display);
 
-int pointCount = 90;
-array<float, 90> xs{};
-array<float, 90> ys{};
-array<float, 90> sxs{};
-array<float, 90> sys{};
+int pointCount = 100;
+array<float, 100> xs{};
+array<float, 100> ys{};
+array<float, 100> sxs{};
+array<float, 100> sys{};
 float radius = 4.0;
 float bounceStrength = 0.8;
 
