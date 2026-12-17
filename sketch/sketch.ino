@@ -31,6 +31,7 @@ vec2 head;
 int headDirection = 0;
 int length = 0;
 std::vector<vec2> body{};
+bool gameover = false;
 
 vec2 apple;
 
@@ -159,6 +160,13 @@ unsigned long FPS_INTERVAL = 120;
 void loop() {
   M5.update();
   
+  if(gameover){
+    if(M5.BtnA.wasClicked()){
+      gameover = false;
+    }
+    return;
+  }
+  
   if(M5.BtnB.wasClicked()){
     buttonBuffer.push_back(-1);
   }
@@ -176,18 +184,20 @@ void loop() {
     canvas.clear();
     
     if(isDeath){
+      gameover = true;
+      
       head = vec2{WIDTH / 2, HEIGHT / 2};
       body.clear();
       
       canvas.setTextSize(3);
-      canvas.drawString("Game over", WIDTH * SCALE * 0.5f, 10.0f);
+      canvas.drawString("Game over", WIDTH * SCALE * 0.5f, 20.0f);
       canvas.setTextSize(2);
       canvas.drawString(std::format("Score: {}", length).c_str(), WIDTH * SCALE * 0.5f, 70.0f);
       
+      canvas.setTextSize(1);
+      canvas.drawString("Press button to start over.", WIDTH * SCALE * 0.5f, 90.0f);
+      
       length = 0;
-      canvas.pushSprite(0, 0);
-
-      delay(2000);
     }else{
       // draw apple
       canvas.fillRect(apple.x * SCALE, apple.y * SCALE, SCALE, SCALE, 1);  
