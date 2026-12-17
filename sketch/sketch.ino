@@ -155,7 +155,7 @@ void loop() {
   
   if(M5.BtnA.isHolding()){
     canvas.setCursor(0, 0);
-    canvas.printf("%d%%\n%.3fv", (int)M5.Power.getBatteryLevel(), M5.Power.getVBUSVoltage() / 1000.0f);
+    canvas.printf("%d%%\n%.3fv", int(M5.Power.getBatteryLevel()), M5.Power.getVBUSVoltage() / 1000.0f);
   }
   canvas.pushSprite(0, 0);
   
