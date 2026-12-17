@@ -22,7 +22,7 @@ void loop() {
   M5.Display.setCursor(0, 0);
   
   std::string status = M5.Power.isCharging() 
-    ? format("Charging: {}v", M5.Power.getVBUSVoltage()) 
+    ? std::format("Charging: {}v", M5.Power.getVBUSVoltage()) 
     : "Not Charging"
   
   M5.Display.print(std::format(
