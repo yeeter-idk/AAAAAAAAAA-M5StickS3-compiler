@@ -3,6 +3,9 @@ name: Build M5StickS3 Merged Firmware
 on:
   workflow_dispatch:
 
+env:
+  M5_CORE_VERSION: "3.3.10-a"
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,24 +14,25 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python and esptool
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: pip install --upgrade pip esptool
-
       - name: Install arduino-cli
         uses: arduino/setup-arduino-cli@v2
-    
-      - name: Configure M5Stack board manager and install core
+
+      - name: Cache Arduino cores, toolchains, and libraries
+        id: arduino-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+          key: ${{ runner.os }}-arduino-m5stack-${{ env.M5_CORE_VERSION }}-M5Unified-M5PM1
+
+      - name: Install M5Stack core and libraries (on cache miss)
+        if: steps.arduino-cache.outputs.cache-hit != 'true'
         run: |
           arduino-cli config init
           arduino-cli config add board_manager.additional_urls https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
           arduino-cli core update-index
-          arduino-cli core install m5stack:esp32
-
-      - name: Install libraries
-        run: |
+          arduino-cli core install "m5stack:esp32@${{ env.M5_CORE_VERSION }}"
           arduino-cli lib install "M5Unified" "M5PM1"
 
       - name: Compile M5StickS3 sketch
@@ -39,7 +43,7 @@ jobs:
             --build-path "$GITHUB_WORKSPACE/build" \
             sketch/sketch.ino
 
-      - name: Build LittleFS image from sketch/data and merge into single .bin
+      - name: Build LittleFS image and merge into single .bin
         run: |
           SKETCH_NAME="sketch.ino"
           BOOTLOADER="$GITHUB_WORKSPACE/build/${SKETCH_NAME}.bootloader.bin"
@@ -48,14 +52,16 @@ jobs:
           FS_BIN="$GITHUB_WORKSPACE/build/littlefs.bin"
           DATA_DIR="$GITHUB_WORKSPACE/sketch/data"
 
-          MKLITTLEFS=$(find "$HOME/.arduino15/packages" -name "mklittlefs" -type f | head -n 1)
-          if [ -z "$MKLITTLEFS" ]; then
-            echo "mklittlefs binary not found in installed cores."
+          PACKAGES_DIR="$HOME/.arduino15/packages"
+          MKLITTLEFS=$(find "$PACKAGES_DIR" -name "mklittlefs" -type f | head -n 1)
+          GEN_ESP32PART=$(find "$PACKAGES_DIR" -name "gen_esp32part.py" -type f | head -n 1)
+          ESPTOOL=$(find "$PACKAGES_DIR" -name "esptool" -type f | head -n 1)
+
+          if [ -z "$MKLITTLEFS" ] || [ -z "$GEN_ESP32PART" ] || [ -z "$ESPTOOL" ]; then
+            echo "Required ESP32 tools not found in $PACKAGES_DIR"
             exit 1
           fi
 
-          # Inspect the compiled partition table to get the exact offset and size of the 'spiffs' (LittleFS) partition
-          GEN_ESP32PART=$(find "$HOME/.arduino15/packages" -name "gen_esp32part.py" -type f | head -n 1)
           FS_LINE=$(python3 "$GEN_ESP32PART" "$PARTITIONS" | grep -E "spiffs|littlefs" | head -n 1)
           if [ -z "$FS_LINE" ]; then
             echo "No spiffs/littlefs partition found in $PARTITIONS"
@@ -64,23 +70,15 @@ jobs:
 
           FS_OFFSET=$(echo "$FS_LINE" | awk -F',' '{gsub(/ /, "", $4); print $4}')
           FS_SIZE=$(echo "$FS_LINE" | awk -F',' '{gsub(/ /, "", $5); print $5}')
-          FS_OFFSET_DEC=$(python3 -c "print(int('$FS_OFFSET', 0))")
           FS_SIZE_DEC=$(python3 -c "
-          s = '$FS_SIZE'.strip()
-          if s.lower().endswith('k'):
-              print(int(float(s[:-1]) * 1024))
-          elif s.lower().endswith('m'):
-              print(int(float(s[:-1]) * 1024 * 1024))
-          else:
-              print(int(s, 0))
+          s = '$FS_SIZE'.strip().lower()
+          print(int(float(s[:-1]) * 1024) if s.endswith('k') else int(float(s[:-1]) * 1024**2) if s.endswith('m') else int(s, 0))
           ")
-            
-          echo "LittleFS partition -> offset: $FS_OFFSET ($FS_OFFSET_DEC), size: $FS_SIZE ($FS_SIZE_DEC)"
 
           mkdir -p "$DATA_DIR"
           "$MKLITTLEFS" -c "$DATA_DIR" -p 256 -b 4096 -s "$FS_SIZE_DEC" "$FS_BIN"
 
-          esptool.py --chip esp32s3 merge_bin \
+          "$ESPTOOL" --chip esp32s3 merge_bin \
             -o "$GITHUB_WORKSPACE/build/m5sticks3-merged.bin" \
             0x0 "$BOOTLOADER" \
             0x8000 "$PARTITIONS" \
