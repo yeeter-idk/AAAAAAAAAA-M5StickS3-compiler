@@ -3,9 +3,8 @@
 #define BOARD_HAS_PSRAM
 
 #include <M5Unified.h>
-#include <string>
+#include <format>
   
-using std::to_string;
 using std::format;
   
 void setup() {
