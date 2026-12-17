@@ -9,9 +9,9 @@ struct vec2 {
   int x;
   int y;
   
-  void step(vec2 value) {
-    x += vec2.x;
-    y += vec2.y;
+  void step(vec2 delta) {
+    x += delta.x;
+    y += delta.y;
   }
 };
 
