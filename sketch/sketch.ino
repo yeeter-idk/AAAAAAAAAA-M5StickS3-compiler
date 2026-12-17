@@ -58,8 +58,9 @@ void setup() {
   
   canvas.setColorDepth(1);
   canvas.setPaletteColor(0, TFT_BLACK);
-  canvas.setPaletteColor(1, TFT_WHITE);
+  canvas.setPaletteColor(1, canvas.color565(60, 100, 255));
   canvas.createSprite(width, height);
+  canvas.setTextSize(2);
   
   deltaTime = 1.0 / steps;
 }
@@ -152,6 +153,9 @@ void loop() {
     canvas.fillCircle(xs[i], ys[i], radius, 1);
   }
   
+  if(M5.BtnA.isHolding()){
+    canvas.printf("%d%%\n%.3fv", (int)M5.Power.getLevel(), M5.Power.getVBUSVoltage() / 1000.0f);
+  }
   canvas.pushSprite(0, 0);
   
   //delay(16);
