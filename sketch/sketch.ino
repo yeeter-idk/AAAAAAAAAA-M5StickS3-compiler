@@ -21,7 +21,7 @@ int HEIGHT;
 
 vec2 head;
 int headDirection = 0;
-int length = 5;
+int length = 10;
 std::vector<vec2> body{};
 
 int buttonBufferSize = 2;
@@ -38,6 +38,7 @@ void updateSnake() {
   if(!buttonBuffer.empty()){
     headDirection += buttonBuffer.back();
     buttonBuffer.pop_back();
+    headDirection = trueMod(headDirection, 4);
   }
   
   vec2 delta = dirToVec2(headDirection);
@@ -86,7 +87,7 @@ void setup() {
 }
 
 unsigned long lastTime = 0;
-unsigned long FPS_INTERVAL = 300;
+unsigned long FPS_INTERVAL = 150;
 
 void loop() {
   M5.update();
