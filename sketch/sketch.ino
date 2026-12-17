@@ -115,7 +115,7 @@ void updateCollide() {
       if(dist < minDistSqr){
         dist = sqrt(dist);
         
-        if(dist < 0.01f) dist = 0.1f
+        if(dist < 0.01f) dist = 0.1f;
         
         float dx = diffX / dist;
         float dy = diffY / dist;
