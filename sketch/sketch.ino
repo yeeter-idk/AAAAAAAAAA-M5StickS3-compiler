@@ -88,5 +88,7 @@ void loop() {
   
     M5.Display.clear();
     drawSnake();
+    
+    lastTime = curTime;
   }
 }
