@@ -57,9 +57,9 @@ void setup() {
   }
   
   canvas.setColorDepth(1);
+  canvas.createSprite(width, height);
   canvas.setPaletteColor(0, TFT_BLACK);
   canvas.setPaletteColor(1, canvas.color565(60, 100, 255));
-  canvas.createSprite(width, height);
   canvas.setTextSize(2);
   
   deltaTime = 1.0 / steps;
