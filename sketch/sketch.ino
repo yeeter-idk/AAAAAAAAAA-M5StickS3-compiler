@@ -198,15 +198,15 @@ void loop() {
       canvas.drawString("Press button to start over.", WIDTH * SCALE * 0.5f, 90.0f);
       
       length = 0;
+      canvas.pushSprite(0, 0);
       delay(2000);
     }else{
       // draw apple
       canvas.fillRect(apple.x * SCALE, apple.y * SCALE, SCALE, SCALE, 1);  
     
       drawSnake();
+      canvas.pushSprite(0, 0);
     }
-    
-    canvas.pushSprite(0, 0);
     
     lastTime = curTime;
   }
