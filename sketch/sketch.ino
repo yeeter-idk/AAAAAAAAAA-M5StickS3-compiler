@@ -5,6 +5,9 @@
 #include <M5Unified.h>
 #include <esp_random.h>
 #include <vector>
+#include <format>
+  
+M5Canvas canvas(&M5.Display);
 
 struct vec2 {
   int x;
@@ -26,7 +29,7 @@ uint32_t rng_state;
 
 vec2 head;
 int headDirection = 0;
-int length = 10;
+int length = 0;
 std::vector<vec2> body{};
 
 vec2 apple;
@@ -34,68 +37,6 @@ vec2 apple;
 int buttonBufferSize = 2;
 std::vector<int> buttonBuffer{};
  
-void updateSnake() {
-  if(!body.empty()){
-    body.erase(body.begin());
-  }
-  while(body.size() < length){
-    body.push_back(head);
-  }
-  
-  if(!buttonBuffer.empty()){
-    headDirection += buttonBuffer.back();
-    buttonBuffer.pop_back();
-    headDirection = trueMod(headDirection, 4);
-  }
-  
-  vec2 delta = dirToVec2(headDirection);
-  
-  head.step(delta);
-  head.x = trueMod(head.x, WIDTH);
-  head.y = trueMod(head.y, HEIGHT);
-  
-  if(head == apple){
-    newApplePos();
-    length++;
-  }
-}
-
-void drawSnake() {
-  // apple
-  M5.Display.fillRect(apple.x * SCALE, apple.y * SCALE, SCALE, SCALE, TFT_WHITE);  
-  
-  // head 
-  M5.Display.fillRect(head.x * SCALE, head.y * SCALE, SCALE, SCALE, TFT_WHITE);
-  
-  // body
-  for(int i = 0; i < body.size(); i++){
-    vec2 pos = body[i];
-    M5.Display.fillRect(pos.x * SCALE, pos.y * SCALE, SCALE, SCALE, TFT_WHITE);
-  }
-}
-
-void newApplePos() {
-  vec2 testPos = vec2{randf() * WIDTH, randf() * HEIGHT};
-  
-  bool occupied = false;
-  do{
-    occupied = false;
-    
-    if(head == testPos){
-      occupied = true;
-    }else{
-      for(int i = 0; i < body.size(); i++){
-        if(body[i] == testPos){
-          occupied = true;
-          break;
-        }
-      }
-    }
-  }while(occupied);
-  
-  apple = testPos;
-}
-
 vec2 dirToVec2(int dir) {
   switch(dir) {
     case 0: return vec2{ 1,  0};
@@ -116,6 +57,77 @@ inline float randf() {
 int trueMod(int value, int base) {
   return ((value % base) + base) % base;
 }
+
+void newApplePos() {
+  vec2 testPos;
+  
+  bool occupied = false;
+  do{
+    testPos = vec2{int(randf() * WIDTH), int(randf() * HEIGHT)};
+  
+    occupied = false;
+    
+    if(head == testPos){
+      occupied = true;
+    }else{
+      for(int i = 0; i < body.size(); i++){
+        if(body[i] == testPos){
+          occupied = true;
+          break;
+        }
+      }
+    }
+  }while(occupied);
+  
+  apple = testPos;
+}
+
+bool updateSnake() {
+  if(!body.empty()){
+    body.erase(body.begin());
+  }
+  while(body.size() < length){
+    body.push_back(head);
+  }
+  
+  if(!buttonBuffer.empty()){
+    headDirection += buttonBuffer.front();
+    buttonBuffer.erase(buttonBuffer.begin());
+    headDirection = trueMod(headDirection, 4);
+  }
+  
+  vec2 delta = dirToVec2(headDirection);
+  
+  head.step(delta);
+  // wrap around 
+  /*head.x = trueMod(head.x, WIDTH);
+  head.y = trueMod(head.y, HEIGHT);*/
+  
+  if(head.x < 0 || head.x >= WIDTH) return true;
+  if(head.y < 0 || head.y >= HEIGHT) return true;
+  
+  if(head == apple){
+    newApplePos();
+    length++;
+  }else{
+    for(int i = 0; i < body.size(); i++){
+      if(head == body[i]) return true;
+    }
+  }
+  
+  return false;
+}
+
+void drawSnake() {
+  // head 
+  canvas.fillRect(head.x * SCALE, head.y * SCALE, SCALE, SCALE, 1);
+  
+  // body
+  for(int i = 0; i < body.size(); i++){
+    vec2 pos = body[i];
+    canvas.fillRect(pos.x * SCALE, pos.y * SCALE, SCALE, SCALE, 1);
+  }
+}
   
 void setup() {
   auto cfg = M5.config();
@@ -127,6 +139,15 @@ void setup() {
   
   WIDTH = M5.Display.width() / SCALE;
   HEIGHT = M5.Display.height() / SCALE;
+  
+  canvas.setColorDepth(1);
+  canvas.setPaletteColor(0, TFT_BLACK);
+  canvas.setPaletteColor(1, TFT_WHITE);
+  
+  canvas.setTextDatum(top_center);
+  canvas.setTextColor(1);
+  
+  canvas.createSprite(WIDTH * SCALE, HEIGHT * SCALE);
   
   head = vec2{WIDTH / 2, HEIGHT / 2};
   
@@ -151,10 +172,28 @@ void loop() {
   
   unsigned long curTime = millis();
   if(curTime - lastTime > FPS_INTERVAL){
-    updateSnake();
+    bool isDeath = updateSnake();
   
-    M5.Display.clear();
-    drawSnake();
+    canvas.clear();
+    if(isDeath){
+      head = vec2{WIDTH / 2, HEIGHT / 2};
+      body.clear();
+      
+      canvas.setTextSize(3);
+      canvas.drawString("Game over", WIDTH * SCALE * 0.5f, 10.0f);
+      canvas.setTextSize(2);
+      canvas.drawString(std::format("Score: {}", length).c_str(), WIDTH * SCALE * 0.5f, 70.0f);
+      
+      length = 0;
+      delay(2000);
+    }else{
+      // draw apple
+      canvas.fillRect(apple.x * SCALE, apple.y * SCALE, SCALE, SCALE, 1);  
+    
+      drawSnake();
+    }
+    
+    canvas.pushSprite(0, 0);
     
     lastTime = curTime;
   }
