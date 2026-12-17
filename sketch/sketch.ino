@@ -141,13 +141,12 @@ void setup() {
   HEIGHT = M5.Display.height() / SCALE;
   
   canvas.setColorDepth(1);
+  canvas.createSprite(WIDTH * SCALE, HEIGHT * SCALE);
   canvas.setPaletteColor(0, TFT_BLACK);
   canvas.setPaletteColor(1, TFT_WHITE);
   
-  canvas.setTextDatum(top_center);
+  canvas.setTextDatum(TC_DATUM);
   canvas.setTextColor(1);
-  
-  canvas.createSprite(WIDTH * SCALE, HEIGHT * SCALE);
   
   head = vec2{WIDTH / 2, HEIGHT / 2};
   
@@ -175,6 +174,7 @@ void loop() {
     bool isDeath = updateSnake();
   
     canvas.clear();
+    
     if(isDeath){
       head = vec2{WIDTH / 2, HEIGHT / 2};
       body.clear();
