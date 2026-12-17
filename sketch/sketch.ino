@@ -25,7 +25,9 @@ int length = 2;
 std::vector<vec2> body{};
  
 void updateSnake() {
-  body.erase(body.begin());
+  if(!body.empty()){
+    body.erase(body.begin());
+  }
   while(body.size() < length){
     body.push_back(head);
   }
