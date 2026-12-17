@@ -15,14 +15,17 @@ struct vec2 {
   }
 };
 
-int SCALE = 15;
+int SCALE = 5;
 int WIDTH;
 int HEIGHT;
 
 vec2 head;
 int headDirection = 0;
-int length = 2;
+int length = 5;
 std::vector<vec2> body{};
+
+int buttonBufferSize = 2;
+std::vector<int> buttonBuffer{};
  
 void updateSnake() {
   if(!body.empty()){
@@ -31,6 +34,12 @@ void updateSnake() {
   while(body.size() < length){
     body.push_back(head);
   }
+  
+  if(!buttonBuffer.empty()){
+    headDirection += buttonBuffer.back();
+    buttonBuffer.pop_back();
+  }
+  
   vec2 delta = dirToVec2(headDirection);
   
   head.step(delta);
@@ -77,10 +86,20 @@ void setup() {
 }
 
 unsigned long lastTime = 0;
-unsigned long FPS_INTERVAL = 500;
+unsigned long FPS_INTERVAL = 300;
 
 void loop() {
   M5.update();
+  
+  if(M5.BtnB.wasClicked()){
+    buttonBuffer.push_back(-1);
+  }
+  if(M5.BtnA.wasClicked()){
+    buttonBuffer.push_back(1);
+  }
+  if(buttonBuffer.size() > buttonBufferSize){
+    buttonBuffer.erase(buttonBuffer.begin());
+  }
   
   unsigned long curTime = millis();
   if(curTime - lastTime > FPS_INTERVAL){
