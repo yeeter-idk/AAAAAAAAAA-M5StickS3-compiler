@@ -4,14 +4,13 @@
 
 #include <M5Unified.h>
 #include <format>
-  
-using std::format;
+#include <string>
   
 void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   
-  M5.Display.setTextSize(3);
+  M5.Display.setTextSize(2);
   
   M5.Display.setRotation(1);
 }
@@ -21,12 +20,17 @@ void loop() {
   
   M5.Display.clear();
   M5.Display.setCursor(0, 0);
-  M5.Display.printf(
-    "%d%%\nVoltage: %dv\n%s", 
+  
+  std::string status = M5.Power.isCharging() 
+    ? format("Charging: {}v", M5.Power.getVBUSVoltage()) 
+    : "Not Charging"
+  
+  M5.Display.print(std::format(
+    "{}%\nVoltage: {}v\n{}", 
     M5.Power.getBatteryLevel(),
     M5.Power.getBatteryVoltage(),
-    M5.Power.isCharging() ? format("Charging: {}v", M5.Power.getVBUSVoltage()) : "Not Charging"
-  );
+    status    
+  ).c_str());
   
   delay(2000);
 }
