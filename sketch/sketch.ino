@@ -8,6 +8,8 @@ void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   
+  M5.Display.setTextSize(3);
+  
   M5.Display.setRotation(1);
 }
 
@@ -17,7 +19,7 @@ void loop() {
   M5.Display.clear();
   M5.Display.setCursor(0, 0);
   M5.Display.printf(
-    "%d%\nVoltage: %d\n %s", 
+    "%d%%\nVoltage: %d\n%s", 
     M5.Power.getBatteryLevel(),
     M5.Power.getBatteryVoltage(),
     M5.Power.isCharging() ? "Charging" : "Not Charging"
