@@ -2,212 +2,157 @@
 #define ARDUINO_USB_MODE 1
 #define BOARD_HAS_PSRAM
 
+#include <LittleFS.h>
 #include <M5Unified.h>
-#include <esp_random.h>
-#include <vector>
-#include <format>
+#include <cmath>
+#include <array>
   
+using std::array;
+using std::sqrt;
+using std::pow;
+using std::ceil;
+using std::floor;
+
 M5Canvas canvas(&M5.Display);
 
-struct vec2 {
-  int x;
-  int y;
-  
-  void step(vec2 delta) {
-    x += delta.x;
-    y += delta.y;
-  }
-  
-  bool operator==(const vec2&) const = default;
-};
+int pointCount = 90;
+array<float, 90> xs{};
+array<float, 90> ys{};
+array<float, 90> sxs{};
+array<float, 90> sys{};
+float radius = 4.0;
+float bounceStrength = 0.8;
 
-int SCALE = 5;
-int WIDTH;
-int HEIGHT;
+int steps = 4;
+float deltaTime = 0.0f;
 
-uint32_t rng_state;
+float width = 0.0;
+float height = 0.0; 
 
-vec2 head;
-int headDirection = 0;
-int length = 0;
-std::vector<vec2> body{};
-bool gameover = false;
+float GX = 0.0;
+float GY = 0.0;
+float GZ = 0.0;
 
-vec2 apple;
-
-int buttonBufferSize = 2;
-std::vector<int> buttonBuffer{};
- 
-vec2 dirToVec2(int dir) {
-  switch(dir) {
-    case 0: return vec2{ 1,  0};
-    case 1: return vec2{ 0,  1};
-    case 2: return vec2{-1,  0};
-    case 3: return vec2{ 0, -1};
-  }
-  
-  return vec2{0, 0};
-}
-
-inline float randf() {
-  rng_state ^= rng_state << 13;
-  rng_state ^= rng_state >> 17;
-  return ((rng_state ^= rng_state << 5) >> 8) * 0x1.0p-24f;;
-}
-  
-int trueMod(int value, int base) {
-  return ((value % base) + base) % base;
-}
-
-void newApplePos() {
-  vec2 testPos;
-  
-  bool occupied = false;
-  do{
-    testPos = vec2{int(randf() * WIDTH), int(randf() * HEIGHT)};
-  
-    occupied = false;
+void updateGravity() {
+  if(M5.Imu.update()){
+    auto data = M5.Imu.getImuData();
     
-    if(head == testPos){
-      occupied = true;
-    }else{
-      for(int i = 0; i < body.size(); i++){
-        if(body[i] == testPos){
-          occupied = true;
-          break;
-        }
-      }
-    }
-  }while(occupied);
-  
-  apple = testPos;
+    GX = -data.accel.x;
+    GY = data.accel.y;
+    GZ = data.accel.z;
+  }
 }
 
-bool updateSnake() {
-  if(!body.empty()){
-    body.erase(body.begin());
-  }
-  while(body.size() < length){
-    body.push_back(head);
-  }
-  
-  if(!buttonBuffer.empty()){
-    headDirection += buttonBuffer.front();
-    buttonBuffer.erase(buttonBuffer.begin());
-    headDirection = trueMod(headDirection, 4);
-  }
-  
-  vec2 delta = dirToVec2(headDirection);
-  
-  head.step(delta);
-  // wrap around 
-  /*head.x = trueMod(head.x, WIDTH);
-  head.y = trueMod(head.y, HEIGHT);*/
-  
-  if(head.x < 0 || head.x >= WIDTH) return true;
-  if(head.y < 0 || head.y >= HEIGHT) return true;
-  
-  if(head == apple){
-    newApplePos();
-    length++;
-  }else{
-    for(int i = 0; i < body.size(); i++){
-      if(head == body[i]) return true;
-    }
-  }
-  
-  return false;
-}
-
-void drawSnake() {
-  // head 
-  canvas.fillRect(head.x * SCALE, head.y * SCALE, SCALE, SCALE, 1);
-  
-  // body
-  for(int i = 0; i < body.size(); i++){
-    vec2 pos = body[i];
-    canvas.fillRect(pos.x * SCALE, pos.y * SCALE, SCALE, SCALE, 1);
-  }
-}
-  
 void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   
-  rng_state = esp_random();
+  width = M5.Display.width();
+  height = M5.Display.height();
   
-  M5.Display.setRotation(1);
-  
-  WIDTH = M5.Display.width() / SCALE;
-  HEIGHT = M5.Display.height() / SCALE;
+  for(int i = 0; i < pointCount; i++){
+    float t = float(i) / (pointCount - 1);
+    xs[i] = width * t;
+    ys[i] = height * t;
+  }
   
   canvas.setColorDepth(1);
-  canvas.createSprite(WIDTH * SCALE, HEIGHT * SCALE);
   canvas.setPaletteColor(0, TFT_BLACK);
   canvas.setPaletteColor(1, TFT_WHITE);
+  canvas.createSprite(width, height);
   
-  canvas.setTextDatum(TC_DATUM);
-  canvas.setTextColor(1);
-  
-  head = vec2{WIDTH / 2, HEIGHT / 2};
-  
-  newApplePos();
+  deltaTime = 1.0 / steps;
 }
 
-unsigned long lastTime = 0;
-unsigned long FPS_INTERVAL = 120;
+void updateSimple() {
+  for(int i = 0; i < pointCount; i++){
+    float* x = &xs[i];
+    float* y = &ys[i];
+    float* sx = &sxs[i];
+    float* sy = &sys[i];
+    
+    *sx += GX * deltaTime;
+    *sy += GY * deltaTime;
+
+    *x += *sx * deltaTime;
+    if(0.0f > *x - radius){
+      *x = radius; 
+      *sx *= -bounceStrength;   
+    }
+    if(width < *x + radius){
+      *x = width - radius;
+      *sx *= -bounceStrength;
+    }
+    
+    *y += *sy * deltaTime;
+    if(0.0f > *y - radius){
+      *y = radius;
+      *sy *= -bounceStrength;
+    }
+    if(height < *y + radius){
+      *y = height - radius;
+      *sy *= -bounceStrength;
+    }
+  }
+}
+
+void updateCollide() {
+  float minDist = radius * 2.0f;
+  float minDistSqr = minDist * minDist;
+  for(int i = 0; i < pointCount; i++){
+    float* x = &xs[i];
+    float* y = &ys[i];
+    
+    for(int j = i + 1; j < pointCount; j++){
+      float* ox = &xs[j];
+      float* oy = &ys[j];
+      
+      float diffX = *x - *ox;
+      float diffY = *y - *oy;
+      
+      float dist = (diffX * diffX) + (diffY * diffY);
+      
+      if(dist < minDistSqr){
+        dist = sqrt(dist);
+        
+        if(dist < 0.01f) dist = 0.1f
+        
+        float dx = diffX / dist;
+        float dy = diffY / dist;
+        
+        float overlap = (minDist - dist) / 2.0f;
+        
+        *x += dx * overlap;
+        *y += dy * overlap;
+        *ox -= dx * overlap;
+        *oy -= dy * overlap;
+        
+        sxs[i] += dx * overlap;
+        sys[i] += dy * overlap;
+        sxs[j] -= dx * overlap;
+        sys[j] -= dy * overlap;     
+      }
+    }
+  }
+}
 
 void loop() {
   M5.update();
   
-  if(gameover){
-    if(M5.BtnA.wasClicked()){
-      gameover = false;
-    }
-    return;
+  updateGravity();
+  
+  for(int i = 0; i < steps; i++){
+    updateSimple();
+    updateCollide();
+  }
+ 
+  canvas.fillSprite(0);
+  
+  for(int i = 0; i < pointCount; i++){
+    canvas.fillCircle(xs[i], ys[i], radius, 1);
   }
   
-  if(M5.BtnB.wasClicked()){
-    buttonBuffer.push_back(-1);
-  }
-  if(M5.BtnA.wasClicked()){
-    buttonBuffer.push_back(1);
-  }
-  if(buttonBuffer.size() > buttonBufferSize){
-    buttonBuffer.erase(buttonBuffer.begin());
-  }
+  canvas.pushSprite(0, 0);
   
-  unsigned long curTime = millis();
-  if(curTime - lastTime > FPS_INTERVAL){
-    bool isDeath = updateSnake();
-  
-    canvas.clear();
-    
-    if(isDeath){
-      gameover = true;
-      
-      head = vec2{WIDTH / 2, HEIGHT / 2};
-      body.clear();
-      
-      canvas.setTextSize(3);
-      canvas.drawString("Game over", WIDTH * SCALE * 0.5f, 20.0f);
-      canvas.setTextSize(2);
-      canvas.drawString(std::format("Score: {}", length).c_str(), WIDTH * SCALE * 0.5f, 70.0f);
-      
-      canvas.setTextSize(1);
-      canvas.drawString("Press button to start over.", WIDTH * SCALE * 0.5f, 90.0f);
-      
-      length = 0;
-      canvas.pushSprite(0, 0);
-      delay(2000);
-    }else{
-      // draw apple
-      canvas.fillRect(apple.x * SCALE, apple.y * SCALE, SCALE, SCALE, 1);  
-    
-      drawSnake();
-      canvas.pushSprite(0, 0);
-    }
-    
-    lastTime = curTime;
-  }
+  //delay(16);
 }
