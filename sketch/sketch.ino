@@ -22,7 +22,7 @@ void loop() {
     "%d%%\nVoltage: %d\n%s", 
     M5.Power.getBatteryLevel(),
     M5.Power.getBatteryVoltage(),
-    M5.Power.isCharging() ? "Charging" : "Not Charging"
+    M5.Power.isCharging() ? M5.Power.getVBUSVoltage() : "Not Charging"
   );
   
   delay(2000);
