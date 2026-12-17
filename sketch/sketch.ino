@@ -23,7 +23,7 @@ void loop() {
   
   std::string status = M5.Power.isCharging() 
     ? std::format("Charging: {}v", M5.Power.getVBUSVoltage()) 
-    : "Not Charging"
+    : "Not Charging";
   
   M5.Display.print(std::format(
     "{}%\nVoltage: {}v\n{}", 
