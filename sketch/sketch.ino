@@ -15,7 +15,7 @@ struct vec2 {
   }
 };
 
-int SCALE = 2;
+int SCALE = 15;
 int WIDTH;
 int HEIGHT;
 
@@ -42,6 +42,7 @@ void drawSnake() {
   // head 
   M5.Display.fillRect(head.x * SCALE, head.y * SCALE, SCALE, SCALE, TFT_WHITE);
   
+  // body
   for(int i = 0; i < body.size(); i++){
     vec2 pos = body[i];
     M5.Display.fillRect(pos.x * SCALE, pos.y * SCALE, SCALE, SCALE, TFT_WHITE);
@@ -67,19 +68,25 @@ void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   
+  M5.Display.setRotation(1);
+  
   WIDTH = M5.Display.width() / SCALE;
   HEIGHT = M5.Display.height() / SCALE;
   
   head = vec2{WIDTH / 2, HEIGHT / 2};
 }
 
+unsigned long lastTime = 0;
+unsigned long FPS_INTERVAL = 500;
+
 void loop() {
   M5.update();
   
-  updateSnake();
+  unsigned long curTime = millis();
+  if(curTime - lastTime > FPS_INTERVAL){
+    updateSnake();
   
-  M5.Display.clear();
-  drawSnake();
-  
-  delay(16);
+    M5.Display.clear();
+    drawSnake();
+  }
 }
