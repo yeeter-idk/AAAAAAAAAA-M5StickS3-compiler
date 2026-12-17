@@ -2,155 +2,26 @@
 #define ARDUINO_USB_MODE 1
 #define BOARD_HAS_PSRAM
 
-#include <LittleFS.h>
 #include <M5Unified.h>
-#include <cmath>
-#include <array>
   
-using std::array;
-using std::sqrt;
-using std::pow;
-using std::ceil;
-using std::floor;
-
-M5Canvas canvas(&M5.Display);
-
-int pointCount = 80;
-array<float, 80> xs{};
-array<float, 80> ys{};
-array<float, 80> sxs{};
-array<float, 80> sys{};
-float radius = 4.0;
-float bounceStrength = 0.8;
-
-int steps = 4;
-float deltaTime = 0.0f;
-
-float width = 0.0;
-float height = 0.0; 
-
-float GX = 0.0;
-float GY = 0.0;
-float GZ = 0.0;
-
-void updateGravity() {
-  if(M5.Imu.update()){
-    auto data = M5.Imu.getImuData();
-    
-    GX = -data.accel.x;
-    GY = data.accel.y;
-    GZ = data.accel.z;
-  }
-}
-
 void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   
-  width = M5.Display.width();
-  height = M5.Display.height();
-  
-  for(int i = 0; i < pointCount; i++){
-    float t = float(i) / (pointCount - 1);
-    xs[i] = width * t;
-    ys[i] = height * t;
-  }
-  
-  canvas.setColorDepth(1);
-  canvas.setPaletteColor(0, TFT_BLACK);
-  canvas.setPaletteColor(1, TFT_WHITE);
-  canvas.createSprite(width, height);
-  
-  deltaTime = 1.0 / steps;
-}
-
-void updateSimple() {
-  for(int i = 0; i < pointCount; i++){
-    float* x = &xs[i];
-    float* y = &ys[i];
-    float* sx = &sxs[i];
-    float* sy = &sys[i];
-    
-    *sx += GX * deltaTime;
-    *sy += GY * deltaTime;
-
-    *x += *sx * deltaTime;
-    if(0.0f > *x - radius){
-      *x = radius; 
-      *sx *= -bounceStrength;   
-    }
-    if(width < *x + radius){
-      *x = width - radius;
-      *sx *= -bounceStrength;
-    }
-    
-    *y += *sy * deltaTime;
-    if(0.0f > *y - radius){
-      *y = radius;
-      *sy *= -bounceStrength;
-    }
-    if(height < *y + radius){
-      *y = height - radius;
-      *sy *= -bounceStrength;
-    }
-  }
-}
-
-void updateCollide() {
-  float minDist = radius * 2.0f;
-  float minDistSqr = minDist * minDist;
-  for(int i = 0; i < pointCount; i++){
-    float* x = &xs[i];
-    float* y = &ys[i];
-    
-    for(int j = i + 1; j < pointCount; j++){
-      float* ox = &xs[j];
-      float* oy = &ys[j];
-      
-      float diffX = *x - *ox;
-      float diffY = *y - *oy;
-      
-      float dist = (diffX * diffX) + (diffY * diffY);
-      
-      if(dist < minDistSqr){
-        dist = sqrt(dist);
-        
-        float dx = diffX / dist;
-        float dy = diffY / dist;
-        
-        float overlap = (minDist - dist) / 2.0f;
-        
-        *x += dx * overlap;
-        *y += dy * overlap;
-        *ox -= dx * overlap;
-        *oy -= dy * overlap;
-        
-        sxs[i] += dx * overlap;
-        sys[i] += dy * overlap;
-        sxs[j] -= dx * overlap;
-        sys[j] -= dy * overlap;     
-      }
-    }
-  }
+  M5.Display.setRotation(1);
 }
 
 void loop() {
   M5.update();
   
-  updateGravity();
+  M5.Display.clear();
+  M5.Display.setCursor(0, 0);
+  M5.Display.printf(
+    "%d%\nVoltage: %d\n %s", 
+    M5.Power.getBatteryLevel(),
+    M5.Power.getBatteryVoltage(),
+    M5.Power.isCharging() ? "Charging" : "Not Charging"
+  );
   
-  for(int i = 0; i < steps; i++){
-    updateSimple();
-    updateCollide();
-  }
- 
-  canvas.fillSprite(0);
-  
-  for(int i = 0; i < pointCount; i++){
-    canvas.fillCircle(xs[i], ys[i], radius, 1);
-  }
-  
-  canvas.pushSprite(0, 0);
-  
-  //delay(16);
+  delay(2000);
 }
