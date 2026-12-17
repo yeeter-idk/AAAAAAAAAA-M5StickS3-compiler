@@ -3,34 +3,81 @@
 #define BOARD_HAS_PSRAM
 
 #include <M5Unified.h>
-#include <format>
-#include <string>
+#include <vector>
+
+struct vec2 {
+  int x;
+  int y;
+  
+  void step(vec2 value) {
+    x += vec2.x;
+    y += vec2.y;
+  }
+};
+
+int SCALE = 2;
+int WIDTH;
+int HEIGHT;
+
+vec2 head;
+int headDirection = 0;
+int length = 2;
+std::vector<vec2> body{};
+ 
+void updateSnake() {
+  body.erase(body.begin());
+  while(body.size() < length){
+    body.push_back(head);
+  }
+  vec2 delta = dirToVec2(headDirection);
+  
+  head.step(delta);
+  head.x = trueMod(head.x, WIDTH);
+  head.y = trueMod(head.y, HEIGHT);
+}
+
+void drawSnake() {
+  // head 
+  M5.Display.fillRect(head.x * SCALE, head.y * SCALE, SCALE, SCALE, TFT_WHITE);
+  
+  for(int i = 0; i < body.size(); i++){
+    vec2 pos = body[i];
+    M5.Display.fillRect(pos.x * SCALE, pos.y * SCALE, SCALE, SCALE, TFT_WHITE);
+  }
+}
+
+vec2 dirToVec2(int dir) {
+  switch(dir) {
+    case 0: return vec2{ 1,  0};
+    case 1: return vec2{ 0,  1};
+    case 2: return vec2{-1,  0};
+    case 3: return vec2{ 0, -1};
+  }
+  
+  return vec2{0, 0};
+}
+  
+int trueMod(int value, int base) {
+  return ((value % base) + base) % base;
+}
   
 void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   
-  M5.Display.setTextSize(2);
+  WIDTH = M5.Display.width() / SCALE;
+  HEIGHT = M5.Display.height() / SCALE;
   
-  M5.Display.setRotation(1);
+  head = vec2{WIDTH / 2, HEIGHT / 2};
 }
 
 void loop() {
   M5.update();
   
+  updateSnake();
+  
   M5.Display.clear();
-  M5.Display.setCursor(0, 0);
+  drawSnake();
   
-  std::string status = M5.Power.isCharging() 
-    ? std::format("Charging: {:.3f}v", M5.Power.getVBUSVoltage() / 1000.0f) 
-    : "Not Charging";
-  
-  M5.Display.print(std::format(
-    "{}%\nVoltage: {:.3f}v\n{}", 
-    M5.Power.getBatteryLevel(),
-    M5.Power.getBatteryVoltage() / 1000.0f,
-    status    
-  ).c_str());
-  
-  delay(2000);
+  delay(16);
 }
