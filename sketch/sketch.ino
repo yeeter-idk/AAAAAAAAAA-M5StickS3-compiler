@@ -66,7 +66,7 @@ struct {
       changeState("normal");
     }
     
-    M5.Display.setBrightness(timer1 / FALL_ASLEEP_DURATION * 100);
+    M5.Display.setBrightness((int)(timer1 / FALL_ASLEEP_DURATION * 100.0f));
     
     canvas.drawPngFile(LittleFS, "/close_sleep.png", 0, 0);        
   }
