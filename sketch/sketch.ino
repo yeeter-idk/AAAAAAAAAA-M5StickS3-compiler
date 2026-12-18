@@ -86,7 +86,10 @@ void setup() {
   digitalWrite(46, LOW);
   
   if(!LittleFS.begin(true)){
-    M5.Display.print("Fail");
+    M5.Display.print("Fail 1");
+  }
+  if(!LittleFS.exists("/open.png"){
+    M5.Display.print("Fail 2");
   }
   
   M5.Display.setBrightness(100);
@@ -105,6 +108,8 @@ void setup() {
 
 void loop() {
   M5.update();
+  
+  return;
   
   updateGravity();
   
