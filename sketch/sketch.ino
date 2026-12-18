@@ -21,6 +21,14 @@ M5Canvas canvas(&M5.Display);
 int width;
 int height;
 
+float GX = 0.0f;
+float GY = 0.0f;
+float GZ = 0.0f;
+
+float lastGX = 0.0f;
+float lastGY = 0.0f;
+float lastGZ = 0.0f;
+
 unsigned long lastTime = 0;
 
 struct {
@@ -240,14 +248,6 @@ struct {
     }
   } 
 } Manager;
-
-float GX = 0.0f;
-float GY = 0.0f;
-float GZ = 0.0f;
-
-float lastGX = 0.0f;
-float lastGY = 0.0f;
-float lastGZ = 0.0f;
 
 void updateGravity() {
   if(M5.Imu.update()){
