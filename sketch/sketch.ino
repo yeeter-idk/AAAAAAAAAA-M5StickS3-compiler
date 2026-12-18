@@ -18,7 +18,7 @@ using std::floor;
 M5Canvas canvas(&M5.Display);
 
 std::vector<std::vector<int>> GRID{};
-int GRID_CELL_SIZE = 15;
+int GRID_CELL_SIZE = 8;
 int GRID_WIDTH;
 int GRID_HEIGHT;
 
@@ -201,16 +201,28 @@ void loop() {
   
   updateGravity();
   
-  updateGrid();
   for(int i = 0; i < steps; i++){
+    updateGrid();
     updateSimple();
     updateCollide();
   }
  
   canvas.fillSprite(0);
   
-  for(int i = 0; i < pointCount; i++){
+  /*for(int i = 0; i < pointCount; i++){
     canvas.fillCircle(xs[i], ys[i], radius, 1);
+  }*/
+  
+  for(int y = 0; y < GRID_HEIGHT; y++){
+    for(int x = 0; x < GRID_WIDTH; x++){
+      if(GRID[x + y * GRID_WIDTH]) canvas.fillRect(
+        x * GRID_CELL_SIZE,
+        y * GRID_CELL_SIZE,
+        GRID_CELL_SIZE,
+        GRID_CELL_SIZE,
+        1        
+      );
+    }  
   }
   
   if(M5.BtnA.isHolding()){
