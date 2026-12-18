@@ -2,8 +2,8 @@
 #define ARDUINO_USB_MODE 1
 #define BOARD_HAS_PSRAM
 
-#include <M5Unified.h>
 #include <LittleFS.h>
+#include <M5Unified.h>
 #include <string>
 
 uint32_t rng_state;
@@ -44,17 +44,12 @@ struct {
     // transition code
     std::string transCode = state + ":" + newState;
     
-    switch(transCode) {
-      case "normal:fallAsleep":
-        timer = FALL_ASLEEP_DURATION;
-        break;
-      case "normal:dizzy":
-      case "fallAsleep:dizzy":
-        timer = DIZZY_DURATION;
-        break;
-      case "fallAsleep:normal":
-        timer = 0;
-        break;
+    if("normal:fallAsleep" == transCode){
+      timer = FALL_ASLEEP_DURATION;
+    }else if("normal:dizzy" == transCode || "fallAsleep:dizzy" == transCode){
+      timer = DIZZY_DURATION;
+    }else if("fallAsleep:normal" == transCode){
+      timer = 0;
     }
     
     state = newState;
@@ -62,8 +57,8 @@ struct {
   
   // deltaTime is in seconds
   void update(float deltaTime) {
-    switch(state) {
-      case "normal": logicNormal(deltaTime) break;
+    if("normal" == state) {
+      logicNormal(deltaTime);
     }
   } 
 } Manager;
