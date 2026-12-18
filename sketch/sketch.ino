@@ -93,6 +93,7 @@ void setup() {
     M5.Display.print("Fail 2");
   }
   
+  M5.Display.setRotation(1);
   M5.Display.setBrightness(100);
   
   rng_state = esp_random();
@@ -100,17 +101,12 @@ void setup() {
   int width = M5.Display.width();
   int height = M5.Display.height();
   
-  //canvas.setColorDepth(1);
   canvas.createSprite(width, height);
-  //canvas.setPaletteColor(0, TFT_BLACK);
-  //canvas.setPaletteColor(1, TFT_WHITE);
   canvas.setTextSize(2.5f);
 }
 
 void loop() {
   M5.update();
-  
-  //return;
   
   updateGravity();
   
