@@ -218,7 +218,7 @@ struct {
       M5.Display.setBrightness(100);
       timer1 = DIZZY_DURATION;
       NAUSEA_LEVEL = 0.0f;
-    }else if("dizzy:normal" == state || "fallAsleep:normal" == transCode || "question:normal" == transCode || ":normal" == transCode){
+    }else if("dizzy:normal" == transCode || "fallAsleep:normal" == transCode || "question:normal" == transCode || ":normal" == transCode){
       M5.Display.setBrightness(100);
       timer1 = 0.0f;
       timer2 = INACTIVITY_DURATION;
@@ -299,6 +299,8 @@ void loop() {
   unsigned long newTime = millis();
   
   float deltaTime = (newTime - lastTime) / 1000.0f;
+  
+  if(deltaTime > 3.0f) deltaTime = 32.0f / 1000.0f;
   
   updateGravity();
   
