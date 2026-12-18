@@ -4,6 +4,7 @@
 
 #include <LittleFS.h>
 #include <M5Unified.h>
+#include <esp_random.h>
 #include <string>
 
 uint32_t rng_state;
@@ -99,10 +100,10 @@ void setup() {
   int width = M5.Display.width();
   int height = M5.Display.height();
   
-  canvas.setColorDepth(1);
+  //canvas.setColorDepth(1);
   canvas.createSprite(width, height);
-  canvas.setPaletteColor(0, TFT_BLACK);
-  canvas.setPaletteColor(1, TFT_WHITE);
+  //canvas.setPaletteColor(0, TFT_BLACK);
+  //canvas.setPaletteColor(1, TFT_WHITE);
   canvas.setTextSize(2.5f);
 }
 
