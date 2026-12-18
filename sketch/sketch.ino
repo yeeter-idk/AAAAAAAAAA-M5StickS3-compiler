@@ -64,6 +64,7 @@ struct {
       M5.Display.setBrightness(100);
       
       changeState("normal");
+      return;
     }
     
     M5.Display.setBrightness((int)(timer1 / FALL_ASLEEP_DURATION * 100.0f));
