@@ -85,7 +85,9 @@ void setup() {
   pinMode(46, OUTPUT);
   digitalWrite(46, LOW);
   
-  LittleFS.begin(true);
+  if(!LittleFS.begin(true)){
+    M5.Display.print("Fail");
+  }
   
   M5.Display.setBrightness(100);
   
