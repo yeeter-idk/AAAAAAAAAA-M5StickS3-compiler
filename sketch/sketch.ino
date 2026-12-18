@@ -132,7 +132,7 @@ void updateSimple() {
   }
 }
 
-void collide(i, j) {
+void collide(int i, int j) {
   if(i >= j) return;
   
   float* x = &xs[i];
@@ -196,8 +196,8 @@ void loop() {
   
   updateGravity();
   
+  updateGrid();
   for(int i = 0; i < steps; i++){
-    updateGrid();
     updateSimple();
     updateCollide();
   }
