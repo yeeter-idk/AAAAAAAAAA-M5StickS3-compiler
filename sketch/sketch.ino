@@ -93,7 +93,7 @@ void setup() {
   canvas.setColorDepth(1);
   canvas.createSprite(width, height);
   canvas.setPaletteColor(0, TFT_BLACK);
-  canvas.setPaletteColor(1, canvas.color565(14, 135, 204));
+  canvas.setPaletteColor(1, canvas.color565(14, 105, 204));
   canvas.setTextSize(2.5f);
   
   GRID_WIDTH = ceil(width / GRID_CELL_SIZE);
@@ -224,13 +224,12 @@ void loop() {
         
         // fill alg
         if(!drawCell){
-          if(!GRID[clamp(x + 1, 0, GRID_WIDTH - 1) + y * GRID_WIDTH].empty() &&
-             !GRID[clamp(x - 1, 0, GRID_WIDTH - 1) + y * GRID_WIDTH].empty() &&
-             !GRID[x + clamp(y + 1, 0, GRID_HEIGHT - 1) * GRID_WIDTH].empty() &&
-             !GRID[x + clamp(y - 1, 0, GRID_HEIGHT - 1) * GRID_WIDTH].empty()
-          ){         
-            drawCell = true;
-          }
+          int count = !GRID[clamp(x + 1, 0, GRID_WIDTH - 1) + y * GRID_WIDTH].empty();
+          count += !GRID[clamp(x - 1, 0, GRID_WIDTH - 1) + y * GRID_WIDTH].empty();
+          count += !GRID[x + clamp(y + 1, 0, GRID_HEIGHT - 1) * GRID_WIDTH].empty();
+          count += !GRID[x + clamp(y - 1, 0, GRID_HEIGHT - 1) * GRID_WIDTH].empty();
+          
+          if(count >= 3) drawCell = true;
         }
         
         if(drawCell) canvas.fillRect(x * GRID_CELL_SIZE, y * GRID_CELL_SIZE, GRID_CELL_SIZE, GRID_CELL_SIZE, 1);
