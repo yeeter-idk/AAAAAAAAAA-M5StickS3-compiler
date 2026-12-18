@@ -109,7 +109,7 @@ void setup() {
 void loop() {
   M5.update();
   
-  return;
+  //return;
   
   updateGravity();
   
