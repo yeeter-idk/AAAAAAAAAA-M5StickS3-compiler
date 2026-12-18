@@ -2,8 +2,8 @@
 #define ARDUINO_USB_MODE 1
 #define BOARD_HAS_PSRAM
 
-#include <LittleFS.h>
 #include <M5Unified.h>
+#include <algorithm>
 #include <cmath>
 #include <vector>
 #include <array>
@@ -14,6 +14,7 @@ using std::sqrt;
 using std::pow;
 using std::ceil;
 using std::floor;
+using std::clamp;
 
 M5Canvas canvas(&M5.Display);
 
@@ -92,7 +93,7 @@ void setup() {
   canvas.setColorDepth(1);
   canvas.createSprite(width, height);
   canvas.setPaletteColor(0, TFT_BLACK);
-  canvas.setPaletteColor(1, canvas.color565(20, 20, 255));
+  canvas.setPaletteColor(1, canvas.color565(14, 135, 204));
   canvas.setTextSize(2.5f);
   
   GRID_WIDTH = ceil(width / GRID_CELL_SIZE);
@@ -219,13 +220,20 @@ void loop() {
   }else{
     for(int y = 0; y < GRID_HEIGHT; y++){
       for(int x = 0; x < GRID_WIDTH; x++){
-        if(!GRID[x + y * GRID_WIDTH].empty()) canvas.fillRect(
-          x * GRID_CELL_SIZE,
-          y * GRID_CELL_SIZE,
-          GRID_CELL_SIZE,
-          GRID_CELL_SIZE,
-          1        
-        );
+        bool drawCell = !GRID[x + y * GRID_WIDTH].empty();
+        
+        // fill alg
+        if(!drawCell){
+          if(!GRID[clamp(x + 1, 0, GRID_WIDTH - 1) + y * GRID_WIDTH].empty() &&
+             !GRID[clamp(x - 1, 0, GRID_WIDTH - 1) + y * GRID_WIDTH].empty() &&
+             !GRID[x + clamp(y + 1, 0, GRID_HEIGHT - 1) * GRID_WIDTH].empty() &&
+             !GRID[x + clamp(y - 1, 0, GRID_HEIGHT - 1) * GRID_WIDTH].empty()
+          ){         
+            drawCell = true;
+          }
+        }
+        
+        if(drawCell) canvas.fillRect(x * GRID_CELL_SIZE, y * GRID_CELL_SIZE, GRID_CELL_SIZE, GRID_CELL_SIZE, 1);
       }  
     }
   }
