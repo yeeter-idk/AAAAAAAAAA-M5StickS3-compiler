@@ -22,24 +22,48 @@ unsigned long lastTime = 0;
 struct {
   std::string state = "normal";
   
-  float timer = 0.0f;
+  float timer1 = 0.0f;
+  float timer2 = 0.0f;
   
   // seconds
   float FALL_ASLEEP_DURATION = 5.0f;
   float DIZZY_DURATION = 5.0f;
+  float INACTIVITY_DIRATION = 8.0f; 
   
   // logic
   // deltaTime is in seconds
   void logicNormal(float deltaTime) {
-    timer -= deltaTime;
-    if(timer <= -0.1f){
+    timer1 -= deltaTime;
+    if(timer1 <= -0.1f){
       timer = randf() * 2.0f + 3.0f;
     }
     
-    if(timer > 0.0f){
+    timer2 -= deltaTime;
+    if(timer2 <= 0.0f){
+      changeState("fallAsleep");
+    }
+    
+    if(timer1 > 0.0f){
       canvas.drawPngFile(LittleFS, "/open.png", 0, 0);
     }else{
       canvas.drawPngFile(LittleFS, "/close.png", 0, 0);    
+    }
+  }
+  void logicFallAsleep(deltaTime) {
+    timer1 -= deltaTime;
+    if(timer1 <= 0.0f){  
+      M5.Display.sleep();
+      M5.Display.setBrightness(0);
+        
+      gpio_wakeup_enable(GPIO_NUM_11, GPIO_INTR_LOW_LEVEL);
+      esp_sleep_enable_gpio_wakeup();
+      
+      esp_light_sleep_start(); // === sleeping here ===
+      
+      M5.Display.wakeup();
+      M5.Display.setBrightness(100);
+      
+      changeState("normal");
     }
   }
   
@@ -48,14 +72,17 @@ struct {
     std::string transCode = state + ":" + newState;
     
     if("normal:fallAsleep" == transCode){
-      timer = FALL_ASLEEP_DURATION;
+      timer1 = FALL_ASLEEP_DURATION;
     }else if("normal:dizzy" == transCode || "fallAsleep:dizzy" == transCode){
-      timer = DIZZY_DURATION;
+      timer1 = DIZZY_DURATION;
     }else if("fallAsleep:normal" == transCode){
-      timer = 0;
+      timer1 = 0;
+      timer2 = INACTIVITY_DURATION;
     }
     
     state = newState;
+    
+    update(0.0f);
   }
   
   // deltaTime is in seconds
