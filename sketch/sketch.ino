@@ -6,6 +6,7 @@
 #include <M5Unified.h>
 #include <esp_random.h>
 #include <string>
+#include <array>
 
 uint32_t rng_state;
 
@@ -16,6 +17,9 @@ inline float randf() {
 }
 
 M5Canvas canvas(&M5.Display);
+
+int width;
+int height;
 
 unsigned long lastTime = 0;
 
@@ -28,13 +32,25 @@ struct {
   // seconds
   float FALL_ASLEEP_DURATION = 5.0f;
   float DIZZY_DURATION = 5.0f;
-  float INACTIVITY_DURATION = 8.0f; 
+  float INACTIVITY_DURATION = 20.0f; 
+  float ANSWER_SHOW_DURATION = 3.0f;
+  
+  const array<char*, 8> ANSWER_LIST{
+    "Yes",
+    "Definitely",
+    "Of course",
+    "No",
+    "Definitely not",
+    "Not right now",
+    "Hmm",
+    "Maybe"   
+  };
   
   // logic
   // deltaTime is in seconds
   void logicNormal(float deltaTime) {
     timer1 -= deltaTime;
-    if(timer1 <= -0.1f){
+    if(timer1 <= -0.2f){
       timer1 = randf() * 2.0f + 3.0f;
     }
     
@@ -44,10 +60,43 @@ struct {
       return;
     }
     
+    if(M5.BtnA.wasPressed()){
+      //stimulateWake();
+      changeState("question");
+      return;
+    }
+    
     if(timer1 > 0.0f){
       canvas.drawPngFile(LittleFS, "/open.png", 0, 0);
     }else{
       canvas.drawPngFile(LittleFS, "/close.png", 0, 0);    
+    }
+    
+    if(M5.BtnB.isPressed()){
+      canvas.setTextSize(2.5);
+      canvas.setTextDatum(TL_DATUM);
+      canvas.printf(
+        "%d%%\n%.3fv\n%s", 
+        M5.Power.getBatteryLevel(), 
+        M5.Power.getVBUSVoltage() / 1000.0, 
+        M5.Power.isCharging() ? "Charging" : "Not charging"
+      );
+    }
+  }
+  void logicQuestion(float deltaTime) {
+    timer1 -= deltaTime;
+     
+    if(M5.BtnA.isPressed()){
+      timer1 = ANSWER_SHOW_DURATION;
+      
+      canvas.setTextSize(3);
+      canvas.setTextDatum(MC_DATUM);
+      canvas.drawString(ANSWER_LIST[(int)(randf() * ANSWER_LIST.size())], width / 2.0f, height / 2.0f);
+    }    
+    
+    if(timer1 <= 0.0f){
+      changeState("normal");
+      return;
     }
   }
   void logicFallAsleep(float deltaTime) {
@@ -75,6 +124,11 @@ struct {
     canvas.drawPngFile(LittleFS, "/close_sleep.png", 0, 0);        
   }
   
+  void stimulateWake() {
+    if("normal" == state) timer2 = INACTIVITY_DURATION;
+    if("fallAsleep" == state) changeState("normal");
+  }
+  
   void changeState(std::string newState) {
     // transition code
     std::string transCode = state + ":" + newState;
@@ -84,10 +138,12 @@ struct {
     }else if("normal:dizzy" == transCode || "fallAsleep:dizzy" == transCode){
       M5.Display.setBrightness(100);
       timer1 = DIZZY_DURATION;
-    }else if("fallAsleep:normal" == transCode || ":normal" == transCode){
+    }else if("fallAsleep:normal" == transCode || "question:normal" == transCode || ":normal" == transCode){
       M5.Display.setBrightness(100);
       timer1 = 0;
       timer2 = INACTIVITY_DURATION;
+    }else if("normal:question"){
+      timer1 = ANSWER_SHOW_DURATION;
     }
     
     state = newState;
@@ -141,8 +197,8 @@ void setup() {
   
   rng_state = esp_random();
   
-  int width = M5.Display.width();
-  int height = M5.Display.height();
+  width = M5.Display.width();
+  height = M5.Display.height();
   
   canvas.createSprite(width, height);
   canvas.setTextSize(2.5f);
