@@ -26,15 +26,21 @@ unsigned long lastTime = 0;
 struct {
   std::string state = "";
   
+  float x;
+  float y;
+  float targetX;
+  float targetY;
+  
   float timer1 = 0.0f;
   float timer2 = 0.0f;
+  float timer3 = 0.0f;
   
   // seconds
   float FALL_ASLEEP_DURATION = 5.0f;
   float DIZZY_DURATION = 5.0f;
-  float INACTIVITY_DURATION = 20.0f; 
+  float INACTIVITY_DURATION = 20.0f;
   float ANSWER_SHOW_DURATION = 3.0f;
-  float ANSWER_PICK_DURATION = 5.0f;
+  float ANSWER_PICK_DURATION = 3.0f;
   
   std::string ANSWER = "";
   
@@ -63,6 +69,16 @@ struct {
       return;
     }
     
+    timer3 -= deltaTime;
+    if(timer3 <= 0.0f){
+      targetX = randf() * 64.0f - 32.0f;
+      targetY = randf() * 30.0f - 15.0f;
+      timer3 = randf() * 4.0f + 2.0f;
+    }
+    
+    x += (targetX - x) * deltaTime;
+    y += (targetY - y) * deltaTime;
+    
     if(M5.BtnA.wasPressed()){
       //stimulateWake();
       changeState("question");
@@ -70,9 +86,9 @@ struct {
     }
     
     if(timer1 > 0.0f){
-      canvas.drawPngFile(LittleFS, "/open.png", 0, 0);
+      canvas.drawPngFile(LittleFS, "/open.png", x, y);
     }else{
-      canvas.drawPngFile(LittleFS, "/close.png", 0, 0);    
+      canvas.drawPngFile(LittleFS, "/close.png", x, y);    
     }
     
     if(M5.BtnB.isPressed()){
@@ -155,14 +171,20 @@ struct {
       timer1 = DIZZY_DURATION;
     }else if("fallAsleep:normal" == transCode || "question:normal" == transCode || ":normal" == transCode){
       M5.Display.setBrightness(100);
-      timer1 = 0;
+      timer1 = 0.0f;
       timer2 = INACTIVITY_DURATION;
+      timer3 = 3.0f;
+      x = 0.0f;
+      y = 0.0f;
+      targetX = 0.0f;
+      targetY = 0.0f;      
     }else if("normal:question"){
       timer1 = ANSWER_SHOW_DURATION + ANSWER_PICK_DURATION;
     }
     
     state = newState;
     
+    M5.update();
     update(0.0f);
   }
   
