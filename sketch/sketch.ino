@@ -45,6 +45,7 @@ float height = 0.0;
 float GX = 0.0;
 float GY = 0.0;
 float GZ = 0.0;
+float G = 3.0;
 
 void logIndexGrid(int index) {
   // cell pos
@@ -71,9 +72,9 @@ void updateGravity() {
   if(M5.Imu.update()){
     auto data = M5.Imu.getImuData();
     
-    GX = -data.accel.x;
-    GY = data.accel.y;
-    GZ = data.accel.z;
+    GX = -data.accel.x * G;
+    GY = data.accel.y * G;
+    GZ = data.accel.z * G;
   }
 }
 
@@ -81,7 +82,7 @@ void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   
-  M5.Display.setBrightness(150);
+  M5.Display.setBrightness(128);
   
   width = M5.Display.width();
   height = M5.Display.height();
@@ -239,7 +240,7 @@ void loop() {
     }
   }
   
-  if(M5.BtnA.isHolding()){
+  if(M5.BtnA.isPressed()){
     canvas.setCursor(0, 0);
     canvas.printf("%d%%\n%.3fv", int(M5.Power.getBatteryLevel()), M5.Power.getVBUSVoltage() / 1000.0f);
   }
