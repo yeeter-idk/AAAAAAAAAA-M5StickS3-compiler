@@ -35,7 +35,7 @@ struct {
   float INACTIVITY_DURATION = 20.0f; 
   float ANSWER_SHOW_DURATION = 3.0f;
   
-  const array<char*, 8> ANSWER_LIST{
+  std::array<char*, 8> ANSWER_LIST{
     "Yes",
     "Definitely",
     "Of course",
@@ -157,6 +157,8 @@ struct {
       logicNormal(deltaTime);
     }else if("fallAsleep" == state) {
       logicFallAsleep(deltaTime);
+    }else if("question" == state) {
+      logicQuestion(deltaTime);
     }
   } 
 } Manager;
