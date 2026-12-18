@@ -88,7 +88,7 @@ void setup() {
   if(!LittleFS.begin(true)){
     M5.Display.print("Fail 1");
   }
-  if(!LittleFS.exists("/open.png"){
+  if(!LittleFS.exists("/open.png")){
     M5.Display.print("Fail 2");
   }
   
