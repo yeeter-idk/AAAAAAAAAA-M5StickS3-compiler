@@ -216,7 +216,7 @@ void loop() {
   // bruh
   for(int y = 0; y < GRID_HEIGHT; y++){
     for(int x = 0; x < GRID_WIDTH; x++){
-      if(GRID[x + y * GRID_WIDTH]) canvas.fillRect(
+      if(!GRID[x + y * GRID_WIDTH].empty()) canvas.fillRect(
         x * GRID_CELL_SIZE,
         y * GRID_CELL_SIZE,
         GRID_CELL_SIZE,
