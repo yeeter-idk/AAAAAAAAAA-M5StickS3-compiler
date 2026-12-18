@@ -45,9 +45,14 @@ float GY = 0.0;
 float GZ = 0.0;
 
 void logIndexGrid(int index) {
-  float x = xs[index];
-  float y = ys[index];
-  GRID[(int)(x / GRID_CELL_SIZE) + (int)(y / GRID_CELL_SIZE) * GRID_WIDTH].push_back(index);
+  // cell pos
+  int cx = int(xs[index] / GRID_CELL_SIZE);
+  int cy = int(ys[index] / GRID_CELL_SIZE);
+  
+  if(cx < 0 || cx >= GRID_WIDTH) return;
+  if(cy < 0 || cy >= GRID_HEIGHT) return;
+  
+  GRID[cx + cy * GRID_WIDTH].push_back(index);
 }
 
 void updateGrid() {
