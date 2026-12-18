@@ -18,7 +18,7 @@ using std::floor;
 M5Canvas canvas(&M5.Display);
 
 std::vector<std::vector<int>> GRID{};
-int GRID_CELL_SIZE = 8;
+int GRID_CELL_SIZE = 15;
 int GRID_WIDTH;
 int GRID_HEIGHT;
 
@@ -102,7 +102,7 @@ void setup() {
     GRID[i].reserve(10);
   }
   
-  deltaTime = 1.0.f / steps;
+  deltaTime = 1.0f / steps;
 }
 
 void updateSimple() {
@@ -217,6 +217,7 @@ void loop() {
     canvas.setCursor(0, 0);
     canvas.printf("%d%%\n%.3fv", int(M5.Power.getBatteryLevel()), M5.Power.getVBUSVoltage() / 1000.0f);
   }
+  
   canvas.pushSprite(0, 0);
   
   //delay(16);
