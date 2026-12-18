@@ -95,6 +95,8 @@ struct {
   void update(float deltaTime) {
     if("normal" == state) {
       logicNormal(deltaTime);
+    }else if("fallAsleep" == state) {
+      logicFallAsleep(deltaTime);
     }
   } 
 } Manager;
