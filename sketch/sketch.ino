@@ -31,7 +31,7 @@ struct {
   void logicNormal(float deltaTime) {
     timer -= deltaTime;
     if(timer <= -0.1f){
-      timer = randf() * 5.0f + 2.0f;
+      timer = randf() * 2.0f + 3.0f;
     }
     
     if(timer > 0.0f){
