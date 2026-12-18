@@ -5,9 +5,11 @@
 #include <LittleFS.h>
 #include <M5Unified.h>
 #include <cmath>
+#include <vector>
 #include <array>
   
 using std::array;
+using std::vector;
 using std::sqrt;
 using std::pow;
 using std::ceil;
@@ -15,12 +17,21 @@ using std::floor;
 
 M5Canvas canvas(&M5.Display);
 
+std::vector<std::vector<int>> GRID{};
+int GRID_CELL_SIZE = 10;
+int GRID_WIDTH;
+int GRID_HEIGHT;
+
 int pointCount = 100;
 array<float, 100> xs{};
 array<float, 100> ys{};
 array<float, 100> sxs{};
 array<float, 100> sys{};
 float radius = 4.0;
+
+float minDist = radius * 2.0f;
+float minDistSqr = minDist * minDist;
+
 float bounceStrength = 0.8;
 
 int steps = 4;
@@ -32,6 +43,22 @@ float height = 0.0;
 float GX = 0.0;
 float GY = 0.0;
 float GZ = 0.0;
+
+void logIndexGrid(int index) {
+  float x = xs[index];
+  float y = ys[index];
+  GRID[(int)(x / GRID_CELL_SIZE) + (int)(y / GRID_CELL_SIZE) * GRID_WIDTH].push_back(index);
+}
+
+void updateGrid() {
+  for(auto& cell : GRID){
+    cell.clear();
+  }
+  
+  for(int i = 0; i < pointCount; i++){
+    logIndexGrid(i);
+  }
+}
 
 void updateGravity() {
   if(M5.Imu.update()){
@@ -59,8 +86,16 @@ void setup() {
   canvas.setColorDepth(1);
   canvas.createSprite(width, height);
   canvas.setPaletteColor(0, TFT_BLACK);
-  canvas.setPaletteColor(1, canvas.color565(60, 100, 255));
+  canvas.setPaletteColor(1, canvas.color565(20, 100, 255));
   canvas.setTextSize(2.5f);
+  
+  GRID_WIDTH = ceil(width / GRID_CELL_SIZE);
+  GRID_HEIGHT = ceil(height / GRID_CELL_SIZE);
+  
+  GRID.resize(GRID_WIDTH * GRID_HEIGHT);
+  for(int i = 0; i < GRID_WIDTH * GRID_HEIGHT; i++){
+    GRID[i].reserve(10);
+  }
   
   deltaTime = 1.0 / steps;
 }
@@ -97,41 +132,60 @@ void updateSimple() {
   }
 }
 
+void collide(i, j) {
+  if(i >= j) return;
+  
+  float* x = &xs[i];
+  float* y = &ys[i];
+  float* ox = &xs[j];
+  float* oy = &ys[j];
+        
+  float diffX = *x - *ox;
+  float diffY = *y - *oy;
+      
+  float dist = (diffX * diffX) + (diffY * diffY);
+     
+  if(dist < minDistSqr){
+    dist = sqrt(dist);
+        
+    if(dist < 0.01f) dist = 0.1f;
+        
+    float dx = diffX / dist;
+    float dy = diffY / dist;
+        
+    float overlap = (minDist - dist) / 2.0f;
+        
+    *x += dx * overlap;
+    *y += dy * overlap;
+    *ox -= dx * overlap;
+    *oy -= dy * overlap;
+        
+    sxs[i] += dx * overlap;
+    sys[i] += dy * overlap;
+    sxs[j] -= dx * overlap;
+    sys[j] -= dy * overlap;     
+  }
+}
+
 void updateCollide() {
-  float minDist = radius * 2.0f;
-  float minDistSqr = minDist * minDist;
-  for(int i = 0; i < pointCount; i++){
-    float* x = &xs[i];
-    float* y = &ys[i];
+  for(int i = 0; i < pointCount; i++){   
+    // center 
+    int cx = int(xs[i] / GRID_CELL_SIZE);
+    int cy = int(ys[i] / GRID_CELL_SIZE);
     
-    for(int j = i + 1; j < pointCount; j++){
-      float* ox = &xs[j];
-      float* oy = &ys[j];
-      
-      float diffX = *x - *ox;
-      float diffY = *y - *oy;
-      
-      float dist = (diffX * diffX) + (diffY * diffY);
-      
-      if(dist < minDistSqr){
-        dist = sqrt(dist);
+    for(int dx = -1; dx <= 1; dx++){
+      for(int dy = -1; dy <= 1; dy++){
+        int x = cx + dx;
+        int y = cy + dy;
         
-        if(dist < 0.01f) dist = 0.1f;
+        if(x < 0 || x >= GRID_WIDTH) continue;
+        if(y < 0 || y >= GRID_HEIGHT) continue;
         
-        float dx = diffX / dist;
-        float dy = diffY / dist;
+        int cellIndex = x + y * GRID_WIDTH;
         
-        float overlap = (minDist - dist) / 2.0f;
-        
-        *x += dx * overlap;
-        *y += dy * overlap;
-        *ox -= dx * overlap;
-        *oy -= dy * overlap;
-        
-        sxs[i] += dx * overlap;
-        sys[i] += dy * overlap;
-        sxs[j] -= dx * overlap;
-        sys[j] -= dy * overlap;     
+        for(int u = 0; u < GRID[cellIndex].size(); u++){
+          collide(i, GRID[cellIndex][u]);
+        }
       }
     }
   }
@@ -143,6 +197,7 @@ void loop() {
   updateGravity();
   
   for(int i = 0; i < steps; i++){
+    updateGrid();
     updateSimple();
     updateCollide();
   }
