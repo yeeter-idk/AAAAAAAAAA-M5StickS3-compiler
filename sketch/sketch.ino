@@ -213,6 +213,7 @@ void loop() {
     canvas.fillCircle(xs[i], ys[i], radius, 1);
   }*/
   
+  // bruh
   for(int y = 0; y < GRID_HEIGHT; y++){
     for(int x = 0; x < GRID_WIDTH; x++){
       if(GRID[x + y * GRID_WIDTH]) canvas.fillRect(
