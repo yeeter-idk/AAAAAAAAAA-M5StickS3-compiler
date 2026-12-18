@@ -28,7 +28,7 @@ struct {
   // seconds
   float FALL_ASLEEP_DURATION = 5.0f;
   float DIZZY_DURATION = 5.0f;
-  float INACTIVITY_DIRATION = 8.0f; 
+  float INACTIVITY_DURATION = 8.0f; 
   
   // logic
   // deltaTime is in seconds
@@ -65,6 +65,10 @@ struct {
       
       changeState("normal");
     }
+    
+    M5.Display.setBrightness(timer1 / FALL_ASLEEP_DURATION * 100);
+    
+    canvas.drawPngFile(LittleFS, "/close_sleep.png", 0, 0);        
   }
   
   void changeState(std::string newState) {
@@ -74,8 +78,10 @@ struct {
     if("normal:fallAsleep" == transCode){
       timer1 = FALL_ASLEEP_DURATION;
     }else if("normal:dizzy" == transCode || "fallAsleep:dizzy" == transCode){
+      M5.Display.setBrightness(100);
       timer1 = DIZZY_DURATION;
     }else if("fallAsleep:normal" == transCode || ":normal" == transCode){
+      M5.Display.setBrightness(100);
       timer1 = 0;
       timer2 = INACTIVITY_DURATION;
     }
