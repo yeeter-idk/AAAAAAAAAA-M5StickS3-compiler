@@ -21,6 +21,7 @@ std::vector<std::vector<int>> GRID{};
 int GRID_CELL_SIZE = 8;
 int GRID_WIDTH;
 int GRID_HEIGHT;
+bool showGrid = false;
 
 int pointCount = 200;
 array<float, 200> xs{};
@@ -209,7 +210,9 @@ void loop() {
  
   canvas.fillSprite(0);
   
-  if(M5.BtnB.isHolding()){
+  if(M5.BtnB.wasClicked()) showGrid = !showGrid;
+  
+  if(!showGrid){
     for(int i = 0; i < pointCount; i++){
       canvas.fillCircle(xs[i], ys[i], radius, 1);
     }
