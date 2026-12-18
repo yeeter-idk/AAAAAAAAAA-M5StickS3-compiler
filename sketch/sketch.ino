@@ -35,6 +35,8 @@ struct {
   float INACTIVITY_DURATION = 20.0f; 
   float ANSWER_SHOW_DURATION = 3.0f;
   
+  std::string ANSWER = "";
+  
   std::array<char*, 8> ANSWER_LIST{
     "Yes",
     "Definitely",
@@ -73,6 +75,7 @@ struct {
     }
     
     if(M5.BtnB.isPressed()){
+      canvas.setCursor(0, 0);
       canvas.setTextSize(2.5);
       canvas.setTextDatum(TL_DATUM);
       canvas.printf(
@@ -89,10 +92,12 @@ struct {
     if(M5.BtnA.isPressed()){
       timer1 = ANSWER_SHOW_DURATION;
       
-      canvas.setTextSize(3);
+      canvas.setTextSize(2.7);
       canvas.setTextDatum(MC_DATUM);
-      canvas.drawString(ANSWER_LIST[(int)(randf() * ANSWER_LIST.size())], width / 2.0f, height / 2.0f);
-    }    
+      ANSWER = ANSWER_LIST[(int)(randf() * ANSWER_LIST.size())];;
+    } 
+    
+    canvas.drawString(ANSWER, width / 2.0f, height / 2.0f); 
     
     if(timer1 <= 0.0f){
       changeState("normal");
@@ -115,6 +120,11 @@ struct {
       M5.Display.wakeup();
       M5.Display.setBrightness(100);
       
+      changeState("normal");
+      return;
+    }
+    
+    if(M5.BtnA.wasPressed()){
       changeState("normal");
       return;
     }
