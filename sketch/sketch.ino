@@ -41,6 +41,7 @@ struct {
     timer2 -= deltaTime;
     if(timer2 <= 0.0f){
       changeState("fallAsleep");
+      return;
     }
     
     if(timer1 > 0.0f){
@@ -60,6 +61,8 @@ struct {
       
       esp_light_sleep_start(); // === sleeping here ===
       
+      lastTime = millis();
+        
       M5.Display.wakeup();
       M5.Display.setBrightness(100);
       
