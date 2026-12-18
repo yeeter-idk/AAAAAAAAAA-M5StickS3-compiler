@@ -64,9 +64,9 @@ struct {
   };
   
   float NAUSEA_LEVEL = 0.0;
-  float NAUSEA_THRESHOLD = 2.0;
+  float NAUSEA_THRESHOLD = 6.0;
   float updateNauseaLevel(float deltaTime) {
-    NAUSEA_LEVEL -= deltaTime;
+    NAUSEA_LEVEL -= NAUSEA_LEVEL * deltaTime;
     
     float dx = GX - lastGX;
     float dy = GY - lastGY;
@@ -137,9 +137,10 @@ struct {
     
     if(NAUSEA_THRESHOLD < updateNauseaLevel(deltaTime)){
       timer1 = DIZZY_DURATION;
+      NAUSEA_LEVEL = 0.0f;
     }    
     
-    if(randf() > 0.5f){
+    if(int(timer1 * 2.0f) % 2 == 0){
       canvas.drawPngFile(LittleFS, "/swirl_1.png", 0, 0);
     }else{
       canvas.drawPngFile(LittleFS, "/swirl_2.png", 0, 0);    
@@ -216,7 +217,8 @@ struct {
     }else if("normal:dizzy" == transCode || "fallAsleep:dizzy" == transCode){
       M5.Display.setBrightness(100);
       timer1 = DIZZY_DURATION;
-    }else if("fallAsleep:normal" == transCode || "question:normal" == transCode || ":normal" == transCode){
+      NAUSEA_LEVEL = 0.0f;
+    }else if("dizzy:normal" == state || "fallAsleep:normal" == transCode || "question:normal" == transCode || ":normal" == transCode){
       M5.Display.setBrightness(100);
       timer1 = 0.0f;
       timer2 = INACTIVITY_DURATION;
