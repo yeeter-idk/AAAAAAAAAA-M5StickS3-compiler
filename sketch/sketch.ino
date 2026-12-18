@@ -34,6 +34,7 @@ struct {
   float DIZZY_DURATION = 5.0f;
   float INACTIVITY_DURATION = 20.0f; 
   float ANSWER_SHOW_DURATION = 3.0f;
+  float ANSWER_PICK_DURATION = 5.0f;
   
   std::string ANSWER = "";
   
@@ -88,32 +89,36 @@ struct {
   }
   void logicQuestion(float deltaTime) {
     timer1 -= deltaTime;
-     
-    if(M5.BtnA.isPressed()){
-      timer1 = ANSWER_SHOW_DURATION;
-      
-      canvas.setTextSize(2.7);
-      canvas.setTextDatum(MC_DATUM);
-      ANSWER = ANSWER_LIST[(int)(randf() * ANSWER_LIST.size())];;
-    } 
-    
-    canvas.drawString(ANSWER, width / 2.0f, height / 2.0f); 
     
     if(timer1 <= 0.0f){
       changeState("normal");
       return;
     }
+    if(timer1 > ANSWER_SHOW_DURATION){ 
+      canvas.setTextSize(2.7);
+      canvas.setTextDatum(MC_DATUM);
+      ANSWER = ANSWER_LIST[(int)(randf() * ANSWER_LIST.size())];;
+    } 
+    
+    canvas.drawString(ANSWER.c_str(), width / 2.0f, height / 2.0f); 
+    
   }
   void logicFallAsleep(float deltaTime) {
     timer1 -= deltaTime;
     if(timer1 <= 0.0f){  
       M5.Display.sleep();
       M5.Display.setBrightness(0);
-        
+              
       gpio_wakeup_enable(GPIO_NUM_11, GPIO_INTR_LOW_LEVEL);
       esp_sleep_enable_gpio_wakeup();
       
       esp_light_sleep_start(); // === sleeping here ===
+      
+      M5.update();
+      while(M5.BtnA.isPressed()){
+        delay(20);
+        M5.update();
+      }
       
       lastTime = millis();
         
@@ -153,7 +158,7 @@ struct {
       timer1 = 0;
       timer2 = INACTIVITY_DURATION;
     }else if("normal:question"){
-      timer1 = ANSWER_SHOW_DURATION;
+      timer1 = ANSWER_SHOW_DURATION + ANSWER_PICK_DURATION;
     }
     
     state = newState;
