@@ -57,7 +57,7 @@ struct {
   
   float NAUSEA_LEVEL = 0.0;
   float NAUSEA_THRESHOLD = 2.0;
-  void updateNauseaLevel(float deltaTime) {
+  float updateNauseaLevel(float deltaTime) {
     NAUSEA_LEVEL -= deltaTime;
     
     float dx = GX - lastGX;
@@ -127,7 +127,7 @@ struct {
       return;    
     }
     
-    if(NAUSEA_LEVEL < updateNauseaLevel(deltaTime)){
+    if(NAUSEA_THRESHOLD < updateNauseaLevel(deltaTime)){
       timer1 = DIZZY_DURATION;
     }    
     
@@ -257,9 +257,9 @@ void updateGravity() {
     lastGY = GY;
     lastGZ = GZ;
     
-    GX = -data.accel.x * G;
-    GY = data.accel.y * G;
-    GZ = data.accel.z * G;
+    GX = -data.accel.x;
+    GY = data.accel.y;
+    GZ = data.accel.z;
   }
 }
 
