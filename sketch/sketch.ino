@@ -22,11 +22,11 @@ int GRID_CELL_SIZE = 8;
 int GRID_WIDTH;
 int GRID_HEIGHT;
 
-int pointCount = 140;
-array<float, 140> xs{};
-array<float, 140> ys{};
-array<float, 140> sxs{};
-array<float, 140> sys{};
+int pointCount = 200;
+array<float, 200> xs{};
+array<float, 200> ys{};
+array<float, 200> sxs{};
+array<float, 200> sys{};
 float radius = 4.0;
 
 float minDist = radius * 2.0f;
@@ -209,21 +209,22 @@ void loop() {
  
   canvas.fillSprite(0);
   
-  /*for(int i = 0; i < pointCount; i++){
-    canvas.fillCircle(xs[i], ys[i], radius, 1);
-  }*/
-  
-  // bruh
-  for(int y = 0; y < GRID_HEIGHT; y++){
-    for(int x = 0; x < GRID_WIDTH; x++){
-      if(!GRID[x + y * GRID_WIDTH].empty()) canvas.fillRect(
-        x * GRID_CELL_SIZE,
-        y * GRID_CELL_SIZE,
-        GRID_CELL_SIZE,
-        GRID_CELL_SIZE,
-        1        
-      );
-    }  
+  if(M5.BtnB.isHolding()){
+    for(int i = 0; i < pointCount; i++){
+      canvas.fillCircle(xs[i], ys[i], radius, 1);
+    }
+  }else{
+    for(int y = 0; y < GRID_HEIGHT; y++){
+      for(int x = 0; x < GRID_WIDTH; x++){
+        if(!GRID[x + y * GRID_WIDTH].empty()) canvas.fillRect(
+          x * GRID_CELL_SIZE,
+          y * GRID_CELL_SIZE,
+          GRID_CELL_SIZE,
+          GRID_CELL_SIZE,
+          1        
+        );
+      }  
+    }
   }
   
   if(M5.BtnA.isHolding()){
