@@ -36,7 +36,7 @@ float minDistSqr = minDist * minDist;
 
 float bounceStrength = 0.8;
 
-int steps = 10;
+int steps = 16;
 float deltaTime = 0.0f;
 
 float width = 0.0;
