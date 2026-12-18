@@ -20,7 +20,7 @@ M5Canvas canvas(&M5.Display);
 unsigned long lastTime = 0;
 
 struct {
-  std::string state = "normal";
+  std::string state = "";
   
   float timer1 = 0.0f;
   float timer2 = 0.0f;
@@ -35,7 +35,7 @@ struct {
   void logicNormal(float deltaTime) {
     timer1 -= deltaTime;
     if(timer1 <= -0.1f){
-      timer = randf() * 2.0f + 3.0f;
+      timer1 = randf() * 2.0f + 3.0f;
     }
     
     timer2 -= deltaTime;
@@ -49,7 +49,7 @@ struct {
       canvas.drawPngFile(LittleFS, "/close.png", 0, 0);    
     }
   }
-  void logicFallAsleep(deltaTime) {
+  void logicFallAsleep(float deltaTime) {
     timer1 -= deltaTime;
     if(timer1 <= 0.0f){  
       M5.Display.sleep();
@@ -75,7 +75,7 @@ struct {
       timer1 = FALL_ASLEEP_DURATION;
     }else if("normal:dizzy" == transCode || "fallAsleep:dizzy" == transCode){
       timer1 = DIZZY_DURATION;
-    }else if("fallAsleep:normal" == transCode){
+    }else if("fallAsleep:normal" == transCode || ":normal" == transCode){
       timer1 = 0;
       timer2 = INACTIVITY_DURATION;
     }
@@ -121,6 +121,8 @@ void setup() {
   if(!LittleFS.exists("/open.png")){
     M5.Display.print("Fail 2");
   }
+  
+  Manager.changeState("normal");
   
   M5.Display.setRotation(1);
   M5.Display.setBrightness(100);
