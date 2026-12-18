@@ -17,6 +17,8 @@ inline float randf() {
 
 M5Canvas canvas(&M5.Display);
 
+unsigned long lastTime = 0;
+
 struct {
   std::string state = "normal";
   
@@ -108,13 +110,18 @@ void setup() {
 void loop() {
   M5.update();
   
+  unsigned long newTime = millis();
+  
+  float deltaTime = (newTime - lastTime) / 1000.0f;
+  
   updateGravity();
   
   canvas.fillSprite(0);
   
-  Manager.update(32.0f / 1000.0f);
+  Manager.update(deltaTime);
    
   canvas.pushSprite(0, 0);
   
+  lastTime = newTime;
   delay(32);
 }
