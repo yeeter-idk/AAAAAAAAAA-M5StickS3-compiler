@@ -38,7 +38,7 @@ struct {
   // seconds
   float FALL_ASLEEP_DURATION = 5.0f;
   float DIZZY_DURATION = 5.0f;
-  float INACTIVITY_DURATION = 20.0f;
+  float INACTIVITY_DURATION = 30.0f;
   float ANSWER_SHOW_DURATION = 3.0f;
   float ANSWER_PICK_DURATION = 3.0f;
   
@@ -54,6 +54,18 @@ struct {
     "Hmm",
     "Maybe"   
   };
+  
+  float NAUSEA_LEVEL = 0.0;
+  float NAUSEA_THRESHOLD = 2.0;
+  void updateNauseaLevel(float deltaTime) {
+    NAUSEA_LEVEL -= deltaTime;
+    
+    float dx = GX - lastGX;
+    float dy = GY - lastGY;
+    float dz = GZ - lastGZ;
+    
+    return NAUSEA_LEVEL += sqrtf(dx * dx + dy * dy + dz * dz);
+  }
   
   // logic
   // deltaTime is in seconds
@@ -79,8 +91,12 @@ struct {
     x += (targetX - x) * deltaTime;
     y += (targetY - y) * deltaTime;
     
+    if(NAUSEA_THRESHOLD < updateNauseaLevel(deltaTime)){
+      changeState("dizzy");
+      return;    
+    }
+    
     if(M5.BtnA.wasPressed()){
-      //stimulateWake();
       changeState("question");
       return;
     }
@@ -92,6 +108,7 @@ struct {
     }
     
     if(M5.BtnB.isPressed()){
+      stimulateWake();
       canvas.setCursor(0, 0);
       canvas.setTextSize(2.5);
       canvas.setTextDatum(TL_DATUM);
@@ -103,13 +120,30 @@ struct {
       );
     }
   }
-  void logicQuestion(float deltaTime) {
-    timer1 -= deltaTime;
+  void logicDizzy(float deltaTime) {
+    timer1 -= deltaTime;    
+    if(timer1 <= 0.0f){
+      changeState("normal");
+      return;    
+    }
     
+    if(NAUSEA_LEVEL < updateNauseaLevel(deltaTime)){
+      timer1 = DIZZY_DURATION;
+    }    
+    
+    if(randf() > 0.5f){
+      canvas.drawPngFile(LittleFS, "/swirl_1.png", 0, 0);
+    }else{
+      canvas.drawPngFile(LittleFS, "/swirl_2.png", 0, 0);    
+    }
+  }
+  void logicQuestion(float deltaTime) {
+    timer1 -= deltaTime;    
     if(timer1 <= 0.0f){
       changeState("normal");
       return;
     }
+    
     if(timer1 > ANSWER_SHOW_DURATION){ 
       canvas.setTextSize(2.7);
       canvas.setTextDatum(MC_DATUM);
@@ -143,6 +177,11 @@ struct {
       
       changeState("normal");
       return;
+    }
+    
+    if(NAUSEA_THRESHOLD < updateNauseaLevel(deltaTime)){
+      changeState("dizzy");
+      return;    
     }
     
     if(M5.BtnA.wasPressed()){
@@ -196,18 +235,27 @@ struct {
       logicFallAsleep(deltaTime);
     }else if("question" == state) {
       logicQuestion(deltaTime);
+    }else if("dizzy" == state) {
+      logicDizzy(deltaTime);
     }
   } 
 } Manager;
 
-float GX = 0.0;
-float GY = 0.0;
-float GZ = 0.0;
-float G = 3.0;
+float GX = 0.0f;
+float GY = 0.0f;
+float GZ = 0.0f;
+
+float lastGX = 0.0f;
+float lastGY = 0.0f;
+float lastGZ = 0.0f;
 
 void updateGravity() {
   if(M5.Imu.update()){
     auto data = M5.Imu.getImuData();
+    
+    lastGX = GX;
+    lastGY = GY;
+    lastGZ = GZ;
     
     GX = -data.accel.x * G;
     GY = data.accel.y * G;
