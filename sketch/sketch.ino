@@ -82,7 +82,10 @@ void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   
-  M5.Display.setBrightness(128);
+  pinMode(46, OUTPUT);
+  digitalWrite(46, LOW);
+  
+  M5.Display.setBrightness(100);
   
   width = M5.Display.width();
   height = M5.Display.height();
