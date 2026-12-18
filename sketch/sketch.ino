@@ -22,13 +22,13 @@ std::vector<std::vector<int>> GRID{};
 int GRID_CELL_SIZE = 8;
 int GRID_WIDTH;
 int GRID_HEIGHT;
-bool showGrid = false;
+bool showGrid = true;
 
-int pointCount = 200;
-array<float, 200> xs{};
-array<float, 200> ys{};
-array<float, 200> sxs{};
-array<float, 200> sys{};
+int pointCount = 250;
+array<float, 250> xs{};
+array<float, 250> ys{};
+array<float, 250> sxs{};
+array<float, 250> sys{};
 float radius = 4.0;
 
 float minDist = radius * 2.0f;
@@ -36,7 +36,7 @@ float minDistSqr = minDist * minDist;
 
 float bounceStrength = 0.8;
 
-int steps = 6;
+int steps = 8;
 float deltaTime = 0.0f;
 
 float width = 0.0;
@@ -81,6 +81,8 @@ void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   
+  M5.Display.setBrightness(150);
+  
   width = M5.Display.width();
   height = M5.Display.height();
   
@@ -93,7 +95,7 @@ void setup() {
   canvas.setColorDepth(1);
   canvas.createSprite(width, height);
   canvas.setPaletteColor(0, TFT_BLACK);
-  canvas.setPaletteColor(1, canvas.color565(14, 105, 204));
+  canvas.setPaletteColor(1, canvas.color565(14, 80, 204));
   canvas.setTextSize(2.5f);
   
   GRID_WIDTH = ceil(width / GRID_CELL_SIZE);
