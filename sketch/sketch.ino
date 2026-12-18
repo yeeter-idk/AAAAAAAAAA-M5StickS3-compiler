@@ -36,7 +36,7 @@ float minDistSqr = minDist * minDist;
 
 float bounceStrength = 0.8;
 
-int steps = 8;
+int steps = 10;
 float deltaTime = 0.0f;
 
 float width = 0.0;
@@ -206,7 +206,7 @@ void loop() {
   updateGravity();
   
   for(int i = 0; i < steps; i++){
-    updateGrid();
+    if(i % 2 == 0) updateGrid();
     updateSimple();
     updateCollide();
   }
