@@ -227,7 +227,7 @@ struct {
       y = 0.0f;
       targetX = 0.0f;
       targetY = 0.0f;      
-    }else if("normal:question"){
+    }else if("normal:question" == transCode){
       timer1 = ANSWER_SHOW_DURATION + ANSWER_PICK_DURATION;
     }
     
@@ -279,8 +279,6 @@ void setup() {
     M5.Display.print("Fail 2");
   }
   
-  Manager.changeState("normal");
-  
   M5.Display.setRotation(1);
   M5.Display.setBrightness(100);
   
@@ -291,6 +289,8 @@ void setup() {
   
   canvas.createSprite(width, height);
   canvas.setTextSize(2.5f);
+  
+  Manager.changeState("normal");
 }
 
 void loop() {
