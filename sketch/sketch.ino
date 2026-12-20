@@ -245,6 +245,8 @@ struct {
       timer1 = ANSWER_SHOW_DURATION + ANSWER_PICK_DURATION;
     }
     
+    NAUSEA_LEVEL = 0.0f;
+    
     state = newState;
   }
   
