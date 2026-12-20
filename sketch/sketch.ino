@@ -66,6 +66,7 @@ struct {
   
   float NAUSEA_LEVEL = 0.0;
   float NAUSEA_THRESHOLD = 20.0;
+  float NAUSEA_ALERT_THRESHOLD = 10.0;
   float updateNauseaLevel(float deltaTime) {
     NAUSEA_LEVEL -= NAUSEA_LEVEL * deltaTime;
     
@@ -74,6 +75,9 @@ struct {
     float dz = GZ - lastGZ;
     
     return NAUSEA_LEVEL += sqrtf(dx * dx + dy * dy + dz * dz);
+  }
+  void doesNauseaAlert() {
+    if(NAUSEA_LEVEL >= NAUSEA_ALERT_THREHOLD) stimulateWake();
   }
   
   // logic
@@ -100,6 +104,7 @@ struct {
     x += (targetX - x) * deltaTime;
     y += (targetY - y) * deltaTime;
     
+    doesNauseaAlert();
     if(NAUSEA_THRESHOLD < updateNauseaLevel(deltaTime)){
       changeState("dizzy");
       return;    
@@ -189,6 +194,7 @@ struct {
       return;
     }
     
+    doesNauseaAlert();
     if(NAUSEA_THRESHOLD < updateNauseaLevel(deltaTime)){
       changeState("dizzy");
       return;    
