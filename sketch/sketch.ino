@@ -64,9 +64,9 @@ struct {
     "Maybe"   
   };
   
-  float NAUSEA_LEVEL = 0.0;
-  float NAUSEA_THRESHOLD = 20.0;
-  float NAUSEA_ALERT_THRESHOLD = 3.0;
+  float NAUSEA_LEVEL = 0.0f;
+  float NAUSEA_THRESHOLD = 20.0f;
+  float NAUSEA_ALERT_THRESHOLD = 3.0f;
   float updateNauseaLevel(float deltaTime) {
     NAUSEA_LEVEL -= NAUSEA_LEVEL * deltaTime;
     
@@ -74,12 +74,11 @@ struct {
     float dy = GY - lastGY;
     float dz = GZ - lastGZ;
     
+    if(NAUSEA_LEVEL >= NAUSEA_ALERT_THRESHOLD) stimulateWake();
+    
     return NAUSEA_LEVEL += sqrtf(dx * dx + dy * dy + dz * dz);
   }
-  void doesNauseaAlert() {
-    if(NAUSEA_LEVEL >= NAUSEA_ALERT_THRESHOLD) stimulateWake();
-  }
-  
+ 
   // logic
   // deltaTime is in seconds
   void logicNormal(float deltaTime) {
@@ -104,7 +103,6 @@ struct {
     x += (targetX - x) * deltaTime;
     y += (targetY - y) * deltaTime;
     
-    doesNauseaAlert();
     if(NAUSEA_THRESHOLD < updateNauseaLevel(deltaTime)){
       changeState("dizzy");
       return;    
@@ -152,6 +150,7 @@ struct {
       canvas.drawPngFile(LittleFS, "/swirl_2.png", 0, 0);    
     }
   }
+  
   void logicQuestion(float deltaTime) {
     timer1 -= deltaTime;    
     if(timer1 <= 0.0f){
@@ -166,8 +165,8 @@ struct {
     } 
     
     canvas.drawString(ANSWER.c_str(), width / 2.0f, height / 2.0f); 
-    
   }
+  
   void logicFallAsleep(float deltaTime) {
     timer1 -= deltaTime;
     if(timer1 <= 0.0f){  
@@ -194,7 +193,6 @@ struct {
       return;
     }
     
-    doesNauseaAlert();
     if(NAUSEA_THRESHOLD < updateNauseaLevel(deltaTime)){
       changeState("dizzy");
       return;    
@@ -219,7 +217,9 @@ struct {
       targetX = 0.0f;
       targetY = 0.0f;
     }
-    if("fallAsleep" == state) changeState("normal");
+    if("fallAsleep" == state){
+      changeState("normal");
+    }
   }
   
   void changeState(std::string newState) {
@@ -246,9 +246,6 @@ struct {
     }
     
     state = newState;
-    
-    M5.update();
-    update(0.0f);
   }
   
   // deltaTime is in seconds
