@@ -44,7 +44,7 @@ struct {
   float timer3 = 0.0f;
   
   // seconds
-  float FALL_ASLEEP_DURATION = 8.0f;
+  float FALL_ASLEEP_DURATION = 10.0f;
   float DIZZY_DURATION = 5.0f;
   float INACTIVITY_DURATION = 30.0f;
   float ANSWER_SHOW_DURATION = 3.0f;
@@ -66,7 +66,7 @@ struct {
   
   float NAUSEA_LEVEL = 0.0;
   float NAUSEA_THRESHOLD = 20.0;
-  float NAUSEA_ALERT_THRESHOLD = 10.0;
+  float NAUSEA_ALERT_THRESHOLD = 3.0;
   float updateNauseaLevel(float deltaTime) {
     NAUSEA_LEVEL -= NAUSEA_LEVEL * deltaTime;
     
@@ -201,7 +201,7 @@ struct {
     }
     
     if(M5.BtnA.wasPressed()){
-      changeState("normal");
+      stimulateWake();
       return;
     }
     
