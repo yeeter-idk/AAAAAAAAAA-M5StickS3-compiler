@@ -77,7 +77,7 @@ struct {
     return NAUSEA_LEVEL += sqrtf(dx * dx + dy * dy + dz * dz);
   }
   void doesNauseaAlert() {
-    if(NAUSEA_LEVEL >= NAUSEA_ALERT_THREHOLD) stimulateWake();
+    if(NAUSEA_LEVEL >= NAUSEA_ALERT_THRESHOLD) stimulateWake();
   }
   
   // logic
