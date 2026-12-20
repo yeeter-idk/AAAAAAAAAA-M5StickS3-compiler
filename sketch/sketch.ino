@@ -49,6 +49,7 @@ struct {
   float INACTIVITY_DURATION = 30.0f;
   float ANSWER_SHOW_DURATION = 3.0f;
   float ANSWER_PICK_DURATION = 3.0f;
+  float EYE_WANDER_START = 5.0f;
   
   std::string ANSWER = "";
   
@@ -64,7 +65,7 @@ struct {
   };
   
   float NAUSEA_LEVEL = 0.0;
-  float NAUSEA_THRESHOLD = 6.0;
+  float NAUSEA_THRESHOLD = 20.0;
   float updateNauseaLevel(float deltaTime) {
     NAUSEA_LEVEL -= NAUSEA_LEVEL * deltaTime;
     
@@ -204,7 +205,12 @@ struct {
   }
   
   void stimulateWake() {
-    if("normal" == state) timer2 = INACTIVITY_DURATION;
+    if("normal" == state){
+      timer2 = INACTIVITY_DURATION;
+      timer3 = EYE_WANDER_START;
+      targetX = 0.0f;
+      targetY = 0.0f;
+    }
     if("fallAsleep" == state) changeState("normal");
   }
   
@@ -222,7 +228,7 @@ struct {
       M5.Display.setBrightness(100);
       timer1 = 0.0f;
       timer2 = INACTIVITY_DURATION;
-      timer3 = 3.0f;
+      timer3 = EYE_WANDER_START;
       x = 0.0f;
       y = 0.0f;
       targetX = 0.0f;
