@@ -66,15 +66,12 @@ struct {
   
   float NAUSEA_LEVEL = 0.0f;
   float NAUSEA_THRESHOLD = 20.0f;
-  float NAUSEA_ALERT_THRESHOLD = 3.0f;
   float updateNauseaLevel(float deltaTime) {
     NAUSEA_LEVEL -= NAUSEA_LEVEL * deltaTime;
     
     float dx = GX - lastGX;
     float dy = GY - lastGY;
     float dz = GZ - lastGZ;
-    
-    if(NAUSEA_LEVEL >= NAUSEA_ALERT_THRESHOLD) stimulateWake();
     
     return NAUSEA_LEVEL += sqrtf(dx * dx + dy * dy + dz * dz);
   }
@@ -244,8 +241,6 @@ struct {
     }else if("normal:question" == transCode){
       timer1 = ANSWER_SHOW_DURATION + ANSWER_PICK_DURATION;
     }
-    
-    NAUSEA_LEVEL = 0.0f;
     
     state = newState;
   }
