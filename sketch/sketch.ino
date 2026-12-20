@@ -203,8 +203,6 @@ struct {
     M5.Display.setBrightness((int)(timer1 / FALL_ASLEEP_DURATION * 100.0f));
     
     canvas.drawPngFile(LittleFS, "/close_sleep.png", 0, 0);     
-    
-    canvas.fillRect(0.0f, 0.0f, 30.0f, height * (NAUSEA_LEVEL / NAUSEA_ALERT_THRESHOLD), TFT_WHITE);   
   }
   
   void stimulateWake() {
