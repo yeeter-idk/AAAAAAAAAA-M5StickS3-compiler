@@ -201,7 +201,7 @@ struct {
     }
     
     if(timer1 > ANSWER_PICK_DURATION){ 
-      canvas.drawPngFile(LittleFS, ANSWER, 0, 0);    
+      canvas.drawPngFile(LittleFS, ANSWER.c_str(), 0, 0);    
     }else{
       canvas.setTextSize(3.5);
       canvas.setTextDatum(MC_DATUM);
