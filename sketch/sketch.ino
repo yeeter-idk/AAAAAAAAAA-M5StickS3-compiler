@@ -190,7 +190,7 @@ struct {
   }
   
   void logicRockPaperScissors(float deltaTime) {
-    if(timer1 < ANSWER_PICK_DURATION && timer1 -= deltaTime > ANSWER_PICK_DURATION){
+    if(timer1 < ANSWER_PICK_DURATION && (timer1 -= deltaTime) > ANSWER_PICK_DURATION){
       ANSWER = std::array<std::string, 3>{"/rock.png", "/paper.png", "/scissors.png"}[int(3.0 * randf())];
     }
     
