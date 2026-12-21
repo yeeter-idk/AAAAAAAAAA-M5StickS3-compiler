@@ -129,7 +129,7 @@ struct {
       return;
     }
     
-    if(timer1 > 0.0f){
+    if(timer1 > 0.0f && NAUSEA_LEVEL < 2.5f){
       canvas.drawPngFile(LittleFS, "/open.png", x, y);
     }else{
       canvas.drawPngFile(LittleFS, "/close.png", x, y);    
