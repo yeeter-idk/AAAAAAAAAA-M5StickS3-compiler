@@ -287,12 +287,13 @@ struct {
     state = newState;
   }
   
-  std::array<nameFuncPair, 1> STATE_FUNC_PAIR = {
-    nameFuncPair{"normal", logicNormal},
-    nameFuncPair{"fallAsleep", logicFallAsleep},
-    nameFuncPair{"question", logicQuestion},
-    nameFuncPair{"rockPaperScissors", logicRockPaperScissors},
-    nameFuncPair{"dizzy", logicDizzy}
+  
+  std::array<nameFuncPair, 5> STATE_FUNC_PAIR = {
+    nameFuncPair{"normal", [this](float val) { this->logicNormal(val); }},
+    nameFuncPair{"fallAsleep", [this](float val) { this->logicFallAsleep(val); }},
+    nameFuncPair{"question", [this](float val) { this->logicQuestion(val); }},
+    nameFuncPair{"rockPaperScissors", [this](float val) { this->logicRockPaperScissors(val); }},
+    nameFuncPair{"dizzy", [this](float val) { this->logicDizzy(val); }}
   };
   
   // deltaTime is in seconds
