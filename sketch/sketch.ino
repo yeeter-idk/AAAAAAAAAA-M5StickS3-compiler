@@ -92,7 +92,7 @@ struct {
  
   // logic
   // deltaTime is in seconds
-  static void logicNormal(float deltaTime) {
+  void logicNormal(float deltaTime) {
     timer1 -= deltaTime;
     if(timer1 <= -0.2f){
       timer1 = randf() * 2.0f + 3.0f;
@@ -154,7 +154,7 @@ struct {
       );
     }
   }
-  static void logicDizzy(float deltaTime) {
+  void logicDizzy(float deltaTime) {
     timer1 -= deltaTime;    
     if(timer1 <= 0.0f){
       changeState("normal");
@@ -173,7 +173,7 @@ struct {
     }
   }
   
-  static void logicQuestion(float deltaTime) {
+  void logicQuestion(float deltaTime) {
     timer1 -= deltaTime;    
     if(timer1 <= 0.0f){
       changeState("normal");
@@ -189,7 +189,7 @@ struct {
     canvas.drawString(ANSWER.c_str(), width / 2.0f, height / 2.0f); 
   }
   
-  static void logicRockPaperScissors(float deltaTime) {
+  void logicRockPaperScissors(float deltaTime) {
     if(timer1 < ANSWER_PICK_DURATION && timer1 -= deltaTime > ANSWER_PICK_DURATION){
       ANSWER = std::array<std::string, 3>{"/rock.png", "/paper.png", "/scissors.png"}[int(3.0 * randf())];
     }
@@ -209,7 +209,7 @@ struct {
     }
   }
   
-  static void logicFallAsleep(float deltaTime) {
+  void logicFallAsleep(float deltaTime) {
     timer1 -= deltaTime;
     if(timer1 <= 0.0f){  
       M5.Display.sleep();
@@ -250,7 +250,7 @@ struct {
     canvas.drawPngFile(LittleFS, "/close_sleep.png", 0, 0);     
   }
   
-  static void stimulateWake() {
+  void stimulateWake() {
     if("normal" == state){
       timer2 = INACTIVITY_DURATION;
       timer3 = EYE_WANDER_START;
