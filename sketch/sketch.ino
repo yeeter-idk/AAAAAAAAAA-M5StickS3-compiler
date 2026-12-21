@@ -226,9 +226,12 @@ struct {
       M5.Display.wakeup();
       M5.Display.setBrightness(100);
       
+      canvas.fillSprite(0);
       canvas.drawPngFile(LittleFS, "/close.png", 0.0f, 0.0f);    
     
-      delay(300);
+      M5.update();
+      
+      delay(500);
       
       M5.update();
       lastTime = millis();        
