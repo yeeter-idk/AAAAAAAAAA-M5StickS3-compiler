@@ -7,6 +7,7 @@
 #include <esp_random.h>
 #include <string>
 #include <array>
+#include <function>
 
 uint32_t rng_state;
 
@@ -15,6 +16,11 @@ inline float randf() {
   rng_state ^= rng_state >> 17;
   return ((rng_state ^= rng_state << 5) >> 8) * 0x1.0p-24f;;
 }
+
+struct nameFuncPair {
+  std::string name;
+  std::function<void(float)> func;
+};
 
 M5Canvas canvas(&M5.Display);
 
@@ -51,6 +57,8 @@ struct {
   float ANSWER_PICK_DURATION = 3.0f;
   float EYE_WANDER_START = 5.0f;
   
+  float EYE_SPEED = 3.0f;
+  
   std::string ANSWER = "";
   
   std::array<char*, 8> ANSWER_LIST{
@@ -75,6 +83,12 @@ struct {
     
     return NAUSEA_LEVEL += sqrtf(dx * dx + dy * dy + dz * dz);
   }
+  
+  int actionIndex = 0;
+  std::array<char*, 4> ACTION_LIST{
+    "Magic 8 Ball", "question",
+    "Rock Paper Scissors", "rockPaperScissors"
+  };
  
   // logic
   // deltaTime is in seconds
@@ -97,16 +111,21 @@ struct {
       timer3 = randf() * 4.0f + 2.0f;
     }
     
-    x += (targetX - x) * deltaTime;
-    y += (targetY - y) * deltaTime;
+    x += (targetX - x) * deltaTime * EYE_SPEED;
+    y += (targetY - y) * deltaTime * EYE_SPEED;
     
     if(NAUSEA_THRESHOLD < updateNauseaLevel(deltaTime)){
       changeState("dizzy");
       return;    
     }
     
-    if(M5.BtnA.wasPressed()){
-      changeState("question");
+    if(M5.BtnA.wasSingleClicked()){
+      changeState(ACTION_LIST[actionIndex].c_str());
+      return;
+    }
+    if(M5.BtnA.wasDoubleClicked()){
+      actionIndex += 2;
+      actionIndex = actionIndex % ACTION_LIST.size();
       return;
     }
     
@@ -114,6 +133,12 @@ struct {
       canvas.drawPngFile(LittleFS, "/open.png", x, y);
     }else{
       canvas.drawPngFile(LittleFS, "/close.png", x, y);    
+    }
+    
+    if(M5.BtnA.isPressed()){
+      canvas.setTextSize(2.7);
+      canvas.setTextDatum(MC_DATUM);
+      canvas.drawString(ACTION_LIST[actionIndex + 1].c_str(), width / 2.0f, height / 2.0f); 
     }
     
     if(M5.BtnB.isPressed()){
@@ -156,12 +181,32 @@ struct {
     }
     
     if(timer1 > ANSWER_SHOW_DURATION){ 
-      canvas.setTextSize(2.7);
-      canvas.setTextDatum(MC_DATUM);
       ANSWER = ANSWER_LIST[(int)(randf() * ANSWER_LIST.size())];;
     } 
     
+    canvas.setTextSize(2.7);
+    canvas.setTextDatum(MC_DATUM);
     canvas.drawString(ANSWER.c_str(), width / 2.0f, height / 2.0f); 
+  }
+  
+  void logicRockPaperScissors(float deltaTime) {
+    if(timer1 < ANSWER_PICK_DURATION && timer1 -= deltaTime > ANSWER_PICK_DURATION){
+      ANSWER = std::array<std::string, 3>{"/rock.png", "/paper.png", "/scissors.png"}[int(3.0 * randf())];
+    }
+    
+    timer1 -= deltaTime;    
+    if(timer1 <= 0.0f){
+      changeState("normal");
+      return;
+    }
+    
+    if(timer1 > ANSWER_PICK_DURATION){ 
+      canvas.drawPngFile(LittleFS, ANSWER, 0, 0);    
+    }else{
+      canvas.setTextSize(3.5);
+      canvas.setTextDatum(MC_DATUM);
+      canvas.drawString(std::to_string(int(timer1 - ANSWER_PICK_DURATION)), width / 2.0f, height / 2.0f); 
+    }
   }
   
   void logicFallAsleep(float deltaTime) {
@@ -195,7 +240,7 @@ struct {
       return;    
     }
     
-    if(M5.BtnA.wasPressed()){
+    if(M5.BtnA.wasPressed() || M5.BtnB.wasPressed()){
       stimulateWake();
       return;
     }
@@ -218,16 +263,13 @@ struct {
   }
   
   void changeState(std::string newState) {
-    // transition code
-    std::string transCode = state + ":" + newState;
-    
-    if("normal:fallAsleep" == transCode){
+    if("fallAsleep" == newState){
       timer1 = FALL_ASLEEP_DURATION;
-    }else if("normal:dizzy" == transCode || "fallAsleep:dizzy" == transCode){
+    }else if("dizzy" == newState){
       M5.Display.setBrightness(100);
       timer1 = DIZZY_DURATION;
       NAUSEA_LEVEL = 0.0f;
-    }else if("dizzy:normal" == transCode || "fallAsleep:normal" == transCode || "question:normal" == transCode || ":normal" == transCode){
+    }else if("normal" == newState){
       M5.Display.setBrightness(100);
       timer1 = 0.0f;
       timer2 = INACTIVITY_DURATION;
@@ -236,24 +278,26 @@ struct {
       y = 0.0f;
       targetX = 0.0f;
       targetY = 0.0f;      
-    }else if("normal:question" == transCode){
+    }else if("question" == newState){
+      timer1 = ANSWER_SHOW_DURATION + ANSWER_PICK_DURATION;
+    }else if("rockPaperScissors" == newState){
       timer1 = ANSWER_SHOW_DURATION + ANSWER_PICK_DURATION;
     }
     
     state = newState;
   }
   
+  std::array<nameFuncPair, 1> STATE_FUNC_PAIR = {
+    nameFuncPair{"normal", logicNormal},
+    nameFuncPair{"fallAsleep", logicFallAsleep},
+    nameFuncPair{"question", logicQuestion},
+    nameFuncPair{"rockPaperScissors", logicRockPaperScissors},
+    nameFuncPair{"dizzy", logicDizzy}
+  };
+  
   // deltaTime is in seconds
   void update(float deltaTime) {
-    if("normal" == state) {
-      logicNormal(deltaTime);
-    }else if("fallAsleep" == state) {
-      logicFallAsleep(deltaTime);
-    }else if("question" == state) {
-      logicQuestion(deltaTime);
-    }else if("dizzy" == state) {
-      logicDizzy(deltaTime);
-    }
+    for(nameFuncPair pair : STATE_FUNC_PAIR) if(pair.name == state) pair.func(deltaTime);
   } 
 } Manager;
 
