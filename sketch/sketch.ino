@@ -205,7 +205,7 @@ struct {
     }else{
       canvas.setTextSize(3.5);
       canvas.setTextDatum(MC_DATUM);
-      canvas.drawString(std::to_string(int(timer1 - ANSWER_PICK_DURATION)), width / 2.0f, height / 2.0f); 
+      canvas.drawString(std::to_string(int(timer1 - ANSWER_PICK_DURATION)).c_str(), width / 2.0f, height / 2.0f); 
     }
   }
   
