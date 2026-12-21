@@ -190,11 +190,11 @@ struct {
   }
   
   void logicRockPaperScissors(float deltaTime) {
-    if(timer1 < ANSWER_SHOW_DURATION && (timer1 -= deltaTime) > ANSWER_SHOW_DURATION){
+    if(timer1 > ANSWER_SHOW_DURATION && (timer1 -= deltaTime) < ANSWER_SHOW_DURATION){
       ANSWER = std::array<std::string, 3>{"/rock.png", "/paper.png", "/scissors.png"}[int(3.0 * randf())];
     }
     
-    timer1 -= deltaTime;    
+    //timer1 -= deltaTime;    
     if(timer1 <= 0.0f){
       changeState("normal");
       return;
@@ -205,7 +205,7 @@ struct {
     }else{
       canvas.setTextSize(3.5);
       canvas.setTextDatum(MC_DATUM);
-      canvas.drawString(std::to_string(int(timer1 - ANSWER_PICK_DURATION)).c_str(), width / 2.0f, height / 2.0f); 
+      canvas.drawString(std::to_string(int(timer1 - ANSWER_PICK_DURATION) - 1).c_str(), width / 2.0f, height / 2.0f); 
     }
   }
   
