@@ -136,7 +136,7 @@ struct {
     }
     
     if(M5.BtnA.isPressed()){
-      canvas.setTextSize(2.7);
+      canvas.setTextSize(1.5);
       canvas.setTextDatum(MC_DATUM);
       canvas.drawString(ACTION_LIST[actionIndex], width / 2.0f, height / 2.0f); 
     }
@@ -190,10 +190,6 @@ struct {
   }
   
   void logicRockPaperScissors(float deltaTime) {
-    if(timer1 > ANSWER_SHOW_DURATION && (timer1 - deltaTime) < ANSWER_SHOW_DURATION){
-      ANSWER = std::array<std::string, 3>{"/rock.png", "/paper.png", "/scissors.png"}[int(3.0 * randf())];
-    }
-    
     timer1 -= deltaTime;    
     if(timer1 <= 0.0f){
       changeState("normal");
@@ -203,6 +199,7 @@ struct {
     if(timer1 < ANSWER_SHOW_DURATION){ 
       canvas.drawPngFile(LittleFS, ANSWER.c_str(), 0, 0);    
     }else{
+      ANSWER = std::array<std::string, 3>{"/rock.png", "/paper.png", "/scissors.png"}[int(3.0 * randf())];
       canvas.setTextSize(3.5);
       canvas.setTextDatum(MC_DATUM);
       canvas.drawString(std::to_string(int(timer1 - ANSWER_PICK_DURATION) + 1).c_str(), width / 2.0f, height / 2.0f); 
@@ -226,6 +223,8 @@ struct {
         M5.update();
       }
       
+      M5.update();
+      M5.update();
       lastTime = millis();
         
       M5.Display.wakeup();
