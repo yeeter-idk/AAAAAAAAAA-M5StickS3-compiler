@@ -223,13 +223,16 @@ struct {
         M5.update();
       }
       
-      M5.update();
-      M5.update();
-      lastTime = millis();
-        
       M5.Display.wakeup();
       M5.Display.setBrightness(100);
       
+      canvas.drawPngFile(LittleFS, "/close.png", 0.0f, 0.0f);    
+    
+      delay(300);
+      
+      M5.update();
+      lastTime = millis();        
+
       changeState("normal");
       return;
     }
