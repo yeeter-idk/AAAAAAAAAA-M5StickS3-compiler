@@ -107,7 +107,7 @@ struct {
     timer3 -= deltaTime;
     if(timer3 <= 0.0f){
       targetX = randf() * 64.0f - 32.0f;
-      targetY = randf() * 30.0f - 15.0f;
+      targetY = randf() * 38.0f - 19.0f;
       timer3 = randf() * 4.0f + 2.0f;
     }
     
@@ -190,11 +190,11 @@ struct {
   }
   
   void logicRockPaperScissors(float deltaTime) {
-    if(timer1 > ANSWER_SHOW_DURATION && (timer1 -= deltaTime) < ANSWER_SHOW_DURATION){
+    if(timer1 > ANSWER_SHOW_DURATION && (timer1 - deltaTime) < ANSWER_SHOW_DURATION){
       ANSWER = std::array<std::string, 3>{"/rock.png", "/paper.png", "/scissors.png"}[int(3.0 * randf())];
     }
     
-    //timer1 -= deltaTime;    
+    timer1 -= deltaTime;    
     if(timer1 <= 0.0f){
       changeState("normal");
       return;
@@ -205,7 +205,7 @@ struct {
     }else{
       canvas.setTextSize(3.5);
       canvas.setTextDatum(MC_DATUM);
-      canvas.drawString(std::to_string(int(timer1 - ANSWER_PICK_DURATION) - 1).c_str(), width / 2.0f, height / 2.0f); 
+      canvas.drawString(std::to_string(int(timer1 - ANSWER_PICK_DURATION) + 1).c_str(), width / 2.0f, height / 2.0f); 
     }
   }
   
@@ -240,7 +240,7 @@ struct {
       return;    
     }
     
-    if(M5.BtnA.wasPressed() || M5.BtnB.wasPressed()){
+    if(M5.BtnA.wasSingleClicked() || M5.BtnB.wasSingleClicked()){
       stimulateWake();
       return;
     }
@@ -285,6 +285,7 @@ struct {
     }
     
     state = newState;
+    M5.update();
   }
   
   
