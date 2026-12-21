@@ -7,7 +7,7 @@
 #include <esp_random.h>
 #include <string>
 #include <array>
-#include <function>
+#include <functional>
 
 uint32_t rng_state;
 
