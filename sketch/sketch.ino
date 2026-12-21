@@ -57,7 +57,7 @@ struct {
   float ANSWER_PICK_DURATION = 3.0f;
   float EYE_WANDER_START = 5.0f;
   
-  float EYE_SPEED = 3.0f;
+  float EYE_SPEED = 8.0f;
   
   std::string ANSWER = "";
   
@@ -120,7 +120,7 @@ struct {
     }
     
     if(M5.BtnA.wasSingleClicked()){
-      changeState(ACTION_LIST[actionIndex]);
+      changeState(ACTION_LIST[actionIndex + 1]);
       return;
     }
     if(M5.BtnA.wasDoubleClicked()){
@@ -138,7 +138,7 @@ struct {
     if(M5.BtnA.isPressed()){
       canvas.setTextSize(2.7);
       canvas.setTextDatum(MC_DATUM);
-      canvas.drawString(ACTION_LIST[actionIndex + 1], width / 2.0f, height / 2.0f); 
+      canvas.drawString(ACTION_LIST[actionIndex], width / 2.0f, height / 2.0f); 
     }
     
     if(M5.BtnB.isPressed()){
