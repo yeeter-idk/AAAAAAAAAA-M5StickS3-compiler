@@ -57,7 +57,7 @@ struct {
   float ANSWER_PICK_DURATION = 3.0f;
   float EYE_WANDER_START = 5.0f;
   
-  float EYE_SPEED = 8.0f;
+  float EYE_SPEED = 6.0f;
   
   std::string ANSWER = "";
   
@@ -190,7 +190,7 @@ struct {
   }
   
   void logicRockPaperScissors(float deltaTime) {
-    if(timer1 < ANSWER_PICK_DURATION && (timer1 -= deltaTime) > ANSWER_PICK_DURATION){
+    if(timer1 < ANSWER_SHOW_DURATION && (timer1 -= deltaTime) > ANSWER_SHOW_DURATION){
       ANSWER = std::array<std::string, 3>{"/rock.png", "/paper.png", "/scissors.png"}[int(3.0 * randf())];
     }
     
@@ -200,7 +200,7 @@ struct {
       return;
     }
     
-    if(timer1 > ANSWER_PICK_DURATION){ 
+    if(timer1 < ANSWER_SHOW_DURATION){ 
       canvas.drawPngFile(LittleFS, ANSWER.c_str(), 0, 0);    
     }else{
       canvas.setTextSize(3.5);
