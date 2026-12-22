@@ -210,7 +210,7 @@ struct {
     
     timer2 -= deltaTime;
     if(timer2 <= 0.0f){
-      M5.Speaker.tone(1900, 60);
+      M5.Speaker.tone(2500, 60);
       timer2 += beepDistance;
     }
     
@@ -371,7 +371,7 @@ void setup() {
   }
   
   M5.Speaker.begin();
-  M5.Speaker.setVolume(150);
+  M5.Speaker.setVolume(70);
   
   M5.Display.setRotation(1);
   M5.Display.setBrightness(100);
