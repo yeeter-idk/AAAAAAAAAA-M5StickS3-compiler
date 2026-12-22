@@ -132,7 +132,7 @@ struct {
       return;
     }
     
-    if(timer1 > 0.0f && NAUSEA_LEVEL < 5.0f){
+    if(timer1 > 0.0f && NAUSEA_LEVEL < 7.0f){
       canvas.drawPngFile(LittleFS, "/open.png", x, y);
     }else{
       canvas.drawPngFile(LittleFS, "/close.png", x, y);    
@@ -194,7 +194,7 @@ struct {
   
   void logicTickingBomb(float deltaTime) {
     if(int(timer1) != int(timer1 - deltaTime)){
-      M5.Speaker.tone(1200, 60);
+      M5.Speaker.tone(1500, 60);
     }
     
     timer1 -= deltaTime;    
@@ -359,7 +359,7 @@ void setup() {
   }
   
   M5.Speaker.begin();
-  M5.Speaker.setVolume(50);
+  M5.Speaker.setVolume(100);
   
   M5.Display.setRotation(1);
   M5.Display.setBrightness(100);
