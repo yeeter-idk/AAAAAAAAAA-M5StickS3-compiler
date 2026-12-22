@@ -57,6 +57,8 @@ struct {
   float ANSWER_PICK_DURATION = 3.0f;
   float EYE_WANDER_START = 5.0f;
   
+  float TICKING_BOMB_DURATION = 30.0f;
+  
   float EYE_SPEED = 6.0f;
   
   std::string ANSWER = "";
@@ -87,7 +89,8 @@ struct {
   int actionIndex = 0;
   std::array<char*, 4> ACTION_LIST{
     "Magic 8 Ball", "question",
-    "Rock Paper Scissors", "rockPaperScissors"
+    "Rock Paper Scissors", "rockPaperScissors",
+    "Bomb Prank ;)", "tickingBomb"
   };
  
   // logic
@@ -129,7 +132,7 @@ struct {
       return;
     }
     
-    if(timer1 > 0.0f && NAUSEA_LEVEL < 2.5f){
+    if(timer1 > 0.0f && NAUSEA_LEVEL < 5.0f){
       canvas.drawPngFile(LittleFS, "/open.png", x, y);
     }else{
       canvas.drawPngFile(LittleFS, "/close.png", x, y);    
@@ -187,6 +190,22 @@ struct {
     canvas.setTextSize(2.7);
     canvas.setTextDatum(MC_DATUM);
     canvas.drawString(ANSWER.c_str(), width / 2.0f, height / 2.0f); 
+  }
+  
+  void logicTickingBomb(float deltaTime) {
+    if(int(timer1) != int(timer1 - deltaTime)){
+      M5.Speaker.tone(1200, 60);
+    }
+    
+    timer1 -= deltaTime;    
+    if(timer1 <= 0.0f || M5.BtnA.wasSingleClicked()){
+      changeState("normal");
+      return;
+    }
+    
+    canvas.setTextSize(2.7);
+    canvas.setTextDatum(MC_DATUM);
+    canvas.drawString(std::to_string(int(timer1) + 1).c_str(), width / 2.0f, height / 2.0f); 
   }
   
   void logicRockPaperScissors(float deltaTime) {
@@ -287,6 +306,8 @@ struct {
       timer1 = ANSWER_SHOW_DURATION + ANSWER_PICK_DURATION;
     }else if("rockPaperScissors" == newState){
       timer1 = ANSWER_SHOW_DURATION + ANSWER_PICK_DURATION;
+    }else if("tickingBomb" == newState){
+      timer1 = TICKING_BOMB_DURATION;
     }
     
     state = newState;
@@ -299,7 +320,8 @@ struct {
     nameFuncPair{"fallAsleep", [this](float val) { this->logicFallAsleep(val); }},
     nameFuncPair{"question", [this](float val) { this->logicQuestion(val); }},
     nameFuncPair{"rockPaperScissors", [this](float val) { this->logicRockPaperScissors(val); }},
-    nameFuncPair{"dizzy", [this](float val) { this->logicDizzy(val); }}
+    nameFuncPair{"dizzy", [this](float val) { this->logicDizzy(val); }},
+    nameFuncPair{"tickingBomb", [this](float val) { this->logicTickingBomb(val); }}
   };
   
   // deltaTime is in seconds
@@ -335,6 +357,9 @@ void setup() {
   if(!LittleFS.exists("/open.png")){
     M5.Display.print("Fail 2");
   }
+  
+  M5.Speaker.begin();
+  M5.Speaker.setVolume(50);
   
   M5.Display.setRotation(1);
   M5.Display.setBrightness(100);
