@@ -57,7 +57,7 @@ struct {
   float ANSWER_PICK_DURATION = 3.0f;
   float EYE_WANDER_START = 5.0f;
   
-  float TICKING_BOMB_DURATION = 30.0f;
+  float TICKING_BOMB_DURATION = 300.0f;
   
   float EYE_SPEED = 6.0f;
   
@@ -193,14 +193,25 @@ struct {
   }
   
   void logicTickingBomb(float deltaTime) {
-    if(int(timer1) != int(timer1 - deltaTime)){
-      M5.Speaker.tone(1500, 60);
+    float beepDistance = 1.0f; 
+    if(timer1 <= 1.5f){
+      beepDistance = 0.125f;  
+    }else if(timer1 <= 3.0f){
+      beepDistance = 0.25f;
+    }else if(timer1 <= 5.0f){
+      beepDistance = 0.5f;
     }
     
     timer1 -= deltaTime;    
     if(timer1 <= 0.0f || M5.BtnA.wasSingleClicked()){
       changeState("normal");
       return;
+    }
+    
+    timer2 -= deltaTime;
+    if(timer2 <= 0.0f){
+      M5.Speaker.tone(1900, 60);
+      timer2 += beepDistance;
     }
     
     canvas.setTextSize(2.7);
@@ -308,6 +319,7 @@ struct {
       timer1 = ANSWER_SHOW_DURATION + ANSWER_PICK_DURATION;
     }else if("tickingBomb" == newState){
       timer1 = TICKING_BOMB_DURATION;
+      timer2 = 0.0f;
     }
     
     state = newState;
@@ -359,7 +371,7 @@ void setup() {
   }
   
   M5.Speaker.begin();
-  M5.Speaker.setVolume(100);
+  M5.Speaker.setVolume(150);
   
   M5.Display.setRotation(1);
   M5.Display.setBrightness(100);
