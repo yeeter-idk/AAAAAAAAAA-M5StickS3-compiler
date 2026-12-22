@@ -57,7 +57,7 @@ struct {
   float ANSWER_PICK_DURATION = 3.0f;
   float EYE_WANDER_START = 5.0f;
   
-  float TICKING_BOMB_DURATION = 300.0f;
+  float TICKING_BOMB_DURATION = 60.0f;
   
   float EYE_SPEED = 6.0f;
   
@@ -194,11 +194,11 @@ struct {
   
   void logicTickingBomb(float deltaTime) {
     float beepDistance = 1.0f; 
-    if(timer1 <= 1.5f){
+    if(timer1 <= 3.0f){
       beepDistance = 0.125f;  
-    }else if(timer1 <= 3.0f){
-      beepDistance = 0.25f;
     }else if(timer1 <= 5.0f){
+      beepDistance = 0.25f;
+    }else if(timer1 <= 10.0f){
       beepDistance = 0.5f;
     }
     
@@ -214,7 +214,7 @@ struct {
       timer2 += beepDistance;
     }
     
-    canvas.setTextSize(2.7);
+    canvas.setTextSize(3.5);
     canvas.setTextDatum(MC_DATUM);
     canvas.drawString(std::to_string(int(timer1) + 1).c_str(), width / 2.0f, height / 2.0f); 
   }
