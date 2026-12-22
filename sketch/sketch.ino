@@ -214,7 +214,7 @@ struct {
       timer2 += beepDistance;
     }
     
-    canvas.setTextSize(3.5);
+    canvas.setTextSize(4.5);
     canvas.setTextDatum(MC_DATUM);
     canvas.drawString(std::to_string(int(timer1) + 1).c_str(), width / 2.0f, height / 2.0f); 
   }
