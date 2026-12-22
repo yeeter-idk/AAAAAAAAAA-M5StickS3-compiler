@@ -87,7 +87,7 @@ struct {
   }
   
   int actionIndex = 0;
-  std::array<char*, 4> ACTION_LIST{
+  std::array<char*, 6> ACTION_LIST{
     "Magic 8 Ball", "question",
     "Rock Paper Scissors", "rockPaperScissors",
     "Bomb Prank ;)", "tickingBomb"
@@ -315,7 +315,7 @@ struct {
   }
   
   
-  std::array<nameFuncPair, 5> STATE_FUNC_PAIR = {
+  std::array<nameFuncPair, 6> STATE_FUNC_PAIR = {
     nameFuncPair{"normal", [this](float val) { this->logicNormal(val); }},
     nameFuncPair{"fallAsleep", [this](float val) { this->logicFallAsleep(val); }},
     nameFuncPair{"question", [this](float val) { this->logicQuestion(val); }},
