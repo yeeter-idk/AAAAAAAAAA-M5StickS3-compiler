@@ -49,7 +49,7 @@ struct {
   float timer2 = 0.0f;
   float timer3 = 0.0f;
   
-  // seconds
+  // seconds 
   float FALL_ASLEEP_DURATION = 10.0f;
   float DIZZY_DURATION = 5.0f;
   float INACTIVITY_DURATION = 30.0f;
