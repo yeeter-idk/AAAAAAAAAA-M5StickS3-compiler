@@ -202,6 +202,9 @@ struct {
       beepDistance = 0.5f;
     }
     
+    if(timer1 > 0.0f && (timer1 - deltaTime) < 0.0f)
+      M5.Speaker.tone(2500, 2000);
+      
     timer1 -= deltaTime;    
     if(timer1 <= -2.0f || M5.BtnA.wasSingleClicked()){
       changeState("normal");
@@ -209,7 +212,7 @@ struct {
     }
     
     timer2 -= deltaTime;
-    if(timer2 <= 0.0f || timer1 <= 0.0f){
+    if(timer2 <= 0.0f && timer1 >= 0.0f){
       M5.Speaker.tone(2500, 60);
       timer2 += beepDistance;
     }
