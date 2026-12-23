@@ -203,20 +203,22 @@ struct {
     }
     
     timer1 -= deltaTime;    
-    if(timer1 <= 0.0f || M5.BtnA.wasSingleClicked()){
+    if(timer1 <= -2.0f || M5.BtnA.wasSingleClicked()){
       changeState("normal");
       return;
     }
     
     timer2 -= deltaTime;
-    if(timer2 <= 0.0f){
+    if(timer2 <= 0.0f || timer1 <= 0.0f){
       M5.Speaker.tone(2500, 60);
       timer2 += beepDistance;
     }
     
-    canvas.setTextSize(4.5);
-    canvas.setTextDatum(MC_DATUM);
-    canvas.drawString(std::to_string(int(timer1) + 1).c_str(), width / 2.0f, height / 2.0f); 
+    if(timer1 > 0.0f){
+      canvas.setTextSize(5.0f);
+      canvas.setTextDatum(MC_DATUM);
+      canvas.drawString(std::to_string(int(timer1) + 1).c_str(), width / 2.0f, height / 2.0f); 
+    }
   }
   
   void logicRockPaperScissors(float deltaTime) {
