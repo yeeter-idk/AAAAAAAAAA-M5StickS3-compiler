@@ -376,7 +376,7 @@ void setup() {
   }
   
   M5.Speaker.begin();
-  M5.Speaker.setVolume(70);
+  M5.Speaker.setVolume(150); // 70
   
   M5.Display.setRotation(1);
   M5.Display.setBrightness(100);
